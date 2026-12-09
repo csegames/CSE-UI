@@ -4,6 +4,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { clamp } from '@csegames/library/dist/_baseGame/utils/numberUtils';
 import { clientAPI } from '@csegames/library/dist/camelotunchained/WorldSpaceClientAPI';
 import { render } from '../core/canvas';
 
@@ -43,6 +44,9 @@ const errorColor = 'red';
 
 const resourceBarImageWidth = 384;
 const resourceBarImageHeight = 64;
+const resourceBarFillLeftEdge = 63;
+const resourceBarFillRightEdge = 321;
+const resourceBarFillWidth = resourceBarFillRightEdge - resourceBarFillLeftEdge;
 
 interface FactionData {
   background: HTMLImageElement;
@@ -129,17 +133,16 @@ export class InteractableGatherInterfaceHandler {
         const barYPos = runningHeightOffset;
         ctx.drawImage(factionToDraw.background, barXPos, barYPos);
         // Fill bar -- Uses sourceWidth/destWidth variant of drawImage to clip
-        var sWidth = resourceBarImageWidth * content.yieldFrac;
-        var sHeight = resourceBarImageHeight;
+        const fillClipWidth = resourceBarFillLeftEdge + resourceBarFillWidth * clamp(content.yieldFrac, 0, 1);
         ctx.drawImage(
           factionToDraw.fill,
           0,
           0,
-          sWidth,
-          sHeight,
+          fillClipWidth,
+          resourceBarImageHeight,
           barXPos,
           barYPos,
-          resourceBarImageWidth * content.yieldFrac,
+          fillClipWidth,
           resourceBarImageHeight
         );
         ctx.drawImage(factionToDraw.frame, barXPos, barYPos);

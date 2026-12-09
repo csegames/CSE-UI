@@ -117,14 +117,6 @@ export const getItemDefFromProps = (
   itemDefID: string | undefined
 ): ItemDef | undefined => defs.itemsByNumericID[item?.defID ?? -1] ?? defs.itemsByStringID[itemDefID ?? ''];
 
-export const isItemStatRenderable = (
-  item: Item,
-  itemStat: StatDef,
-  equippedItems: Item[],
-  itemsByNumericID: Record<number, ItemDef>
-): boolean =>
-  !!getItemStatValue(item, itemStat) || !!getItemStatCompareValue(item, itemStat, equippedItems, itemsByNumericID);
-
 function byID(itemID: string) {
   return (item: Item) => item.instanceID === itemID;
 }
@@ -150,23 +142,6 @@ export const getItemStat = (item: Item | undefined, itemStat: StatDef): ItemStat
 
 export const getItemStatValue = (item: Item | undefined, itemStat: StatDef): number =>
   getItemStat(item, itemStat)?.value ?? 0;
-
-export const getItemStatCompareValue = (
-  item: Item | undefined,
-  itemStat: StatDef,
-  equippedItems: Item[],
-  itemsByNumericID: Record<number, ItemDef>
-): number | null => {
-  if (item && item.location.type != ItemLocationType.Equipped) {
-    const gearSlotID = getItemGearSlotID(itemsByNumericID[item.defID]);
-    if (gearSlotID) {
-      const equippedItem = getItemEquippedInGearSlot(equippedItems, itemsByNumericID, gearSlotID);
-      const statValue = getItemStatValue(equippedItem, itemStat);
-      return getItemStatValue(item, itemStat) - statValue;
-    }
-  }
-  return null;
-};
 
 export const getItemResource = (item: Item, resourceDef: EntityResourceDef): EntityResource | null =>
   (item?.resources ?? []).find((resource) => resource.id == resourceDef?.id) ?? null;
@@ -200,8 +175,10 @@ export const getItemEquippedInGearSlot = (
   itemsByNumericID: Record<number, ItemDef>,
   gearSlotID: string
 ): Item | undefined =>
-  equippedItems.find((equippedItem) =>
-    getEquippedGearSlotSet(equippedItem, itemsByNumericID[equippedItem.defID]).includes(gearSlotID)
+  equippedItems.find(
+    (equippedItem) =>
+      equippedItem.location.type === ItemLocationType.Equipped &&
+      getEquippedGearSlotSet(equippedItem, itemsByNumericID[equippedItem.defID]).includes(gearSlotID)
   );
 
 // One pass over equippedItems instead of one find() per gear slot rendered. Use for hot render loops
@@ -214,6 +191,7 @@ export const buildEquippedItemsByGearSlot = (
 ): Record<string, Item> => {
   const itemsByGearSlot: Record<string, Item> = {};
   for (const equippedItem of equippedItems) {
+    if (equippedItem.location.type !== ItemLocationType.Equipped) continue;
     const gearSlotIDs = getEquippedGearSlotSet(equippedItem, itemsByNumericID[equippedItem.defID]);
     for (const gearSlotID of gearSlotIDs) {
       if (!itemsByGearSlot[gearSlotID]) {
@@ -224,21 +202,8 @@ export const buildEquippedItemsByGearSlot = (
   return itemsByGearSlot;
 };
 
-export const getItemGearSlotID = (itemDef: ItemDef): string | null => {
-  for (const gearSlotSet of itemDef?.gearSlotSets ?? []) {
-    if (gearSlotSet) {
-      for (const gearSlot of gearSlotSet) {
-        if (gearSlot) {
-          return gearSlot;
-        }
-      }
-    }
-  }
-  return null;
-};
-
-// Unlike getItemGearSlotID, checks every slot across all gearSlotSets combos, so dual-capacity gear
-// (rings, earrings, dual-wield) finds both equipped items.
+// Checks every slot across all gearSlotSets combos, so dual-capacity gear (rings, earrings, dual-wield) finds
+// both equipped items.
 export const getItemComparisonEquippedItems = (
   itemDef: ItemDef | undefined,
   equippedItems: Item[],
@@ -376,6 +341,14 @@ export const getMoveErrors = (
     }
 
     const itemDef = defs.itemsByNumericID[item?.defID ?? -1];
+
+    // TODO: Consider cases for how we want to telegraph restrictions such as bags that contain crafting items only.
+    if (move.LocationTo === MoveItemRequestLocationType.Container) {
+      // An equipped bag can't be stored in another bag (unequip it first)
+      if (itemDef?.containerDrawers?.length > 0 && item?.location.type === ItemLocationType.Equipped) {
+        errors.push(`${itemDef.name} must be unequipped before it can be stored in a bag.`);
+      }
+    }
 
     // Splitting a stack to an occupied slot
     if (item && item.instanceID === stackSplit?.itemInstanceID && targetItem) {

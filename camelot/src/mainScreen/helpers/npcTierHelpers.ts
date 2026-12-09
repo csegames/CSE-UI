@@ -13,6 +13,15 @@ import NPCTierIconUnique from '../../images/unit-frames/npc-tier-icon-unique.png
 import NPCTierIconMiniboss from '../../images/unit-frames/npc-tier-icon-miniboss.png';
 import NPCTierIconBoss from '../../images/unit-frames/npc-tier-icon-boss.png';
 
+export const allNPCTierIconImages = [
+  NPCTierIconMinor,
+  NPCTierIconElite,
+  NPCTierIconStrongElite,
+  NPCTierIconUnique,
+  NPCTierIconMiniboss,
+  NPCTierIconBoss
+];
+
 export function getNPCTierIconImage(characterKind: CharacterKind | undefined): string {
   switch (characterKind) {
     case CharacterKind.MinorNPC:

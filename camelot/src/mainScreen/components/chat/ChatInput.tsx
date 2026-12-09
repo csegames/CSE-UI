@@ -8,10 +8,10 @@ import * as React from 'react';
 import { connect } from 'react-redux';
 import { AddDispatch, RootState } from '../../redux/store';
 import { ChatScope, ChatScopes, isChatScope } from '@csegames/library/dist/camelotunchained/game/types/ChatTypes';
-import { getStringTableValue } from '../../helpers/stringTableHelpers';
+import { getStringTableValue, StringIDGeneralPlus } from '../../helpers/stringTableHelpers';
 import { StringTable } from '../../dataSources/manifest/stringTableManifest';
 import { clientAPI } from '@csegames/library/dist/camelotunchained/MainScreenClientAPI';
-import { FactionBorder, BorderType } from '../FactionBorder';
+import { FactionBorder, BorderType, BorderBackground } from '../FactionBorder';
 import {
   allChatScopeDisplayData,
   getChatScopeFromSlashSelector,
@@ -25,8 +25,11 @@ import { chatService, slashCommands } from './ChatSetup';
 import { game } from '@csegames/library/dist/_baseGame';
 import { ContextMenuItem, showContextMenu } from '../../redux/contextMenuSlice';
 import { SoundEvents } from '@csegames/library/dist/camelotunchained/game/types/SoundEvents';
+import { emoteImages, getEmoteCode } from './handlers/EmoteHandler';
+import { TooltipSource } from '../TooltipSource';
 
 const MAX_COMMAND_HISTORY_LENGTH = 20;
+const emoteNames = Object.keys(emoteImages);
 
 // This regex matches one or two words with a space after each and a slash at the front.
 const roomPrefixRegex: RegExp = /^\/(\w+)\s(?:\s*(\S+)\s)?$/;
@@ -37,6 +40,9 @@ const InputContainer = 'HUD-Chat-InputContainer';
 const Input = 'HUD-Chat-Input';
 const DefaultMessageTarget = 'HUD-Chat-DefaultMessageTarget';
 const SendButton = 'HUD-Chat-SendButton';
+const EmoteButton = 'HUD-Chat-EmoteButton';
+const EmotePicker = 'HUD-Chat-EmotePicker';
+const EmotePickerEmote = 'HUD-Chat-EmotePicker-Emote';
 
 // String IDs
 const StringIDChatInputPlaceholder = 'ChatInputPlaceholder';
@@ -51,6 +57,8 @@ interface ReactProps {
   sendMessage: (scope: ChatScope, text: string, whisperTarget?: string) => void;
   whisperTargetRequest?: string;
   onWhisperTargetConsumed: () => void;
+  insertTextRequest?: string;
+  onInsertTextConsumed: () => void;
   chatFontSize: number;
 }
 
@@ -69,6 +77,7 @@ interface State {
   text: string;
   scope: ChatScope;
   whisperTarget?: string; // character name
+  isEmotePickerOpen: boolean;
 }
 
 class AChatInput extends React.Component<Props, State> {
@@ -81,7 +90,8 @@ class AChatInput extends React.Component<Props, State> {
       commandHistory: [],
       historyIndex: -1,
       text: '',
-      scope: ChatScopes.Zone
+      scope: ChatScopes.Zone,
+      isEmotePickerOpen: false
     };
   }
 
@@ -90,6 +100,12 @@ class AChatInput extends React.Component<Props, State> {
 
     return (
       <div className={Form}>
+        <div
+          className={`${EmoteButton}${this.state.isEmotePickerOpen ? ' open' : ''}`}
+          onClick={() => this.setState({ isEmotePickerOpen: !this.state.isEmotePickerOpen })}
+        >
+          {getStringTableValue(StringIDGeneralPlus, this.props.stringTable)}
+        </div>
         <FactionBorder className={InputContainer} type={BorderType.Secondary}>
           {this.props.isActive && this.renderSelectedScope()}
           <input
@@ -121,6 +137,7 @@ class AChatInput extends React.Component<Props, State> {
             this.props.setActive(false);
           }}
         />
+        {this.props.isActive && this.state.isEmotePickerOpen && this.renderEmotePicker()}
       </div>
     );
   }
@@ -143,11 +160,55 @@ class AChatInput extends React.Component<Props, State> {
       this.props.onWhisperTargetConsumed();
     }
 
+    // Text was requested elsewhere (e.g. linking an item); add it after whatever the player has typed.
+    if (this.props.insertTextRequest && this.props.insertTextRequest !== prevProps.insertTextRequest) {
+      const { text } = this.state;
+      const separator = text && !text.endsWith(' ') ? ' ' : '';
+      this.setState({ text: `${text}${separator}${this.props.insertTextRequest}` });
+      this.props.onInsertTextConsumed();
+    }
+
     if (this.props.isActive) {
       this.inputRef.current?.focus();
     } else {
       this.inputRef.current?.blur();
+      if (this.state.isEmotePickerOpen) {
+        this.setState({ isEmotePickerOpen: false });
+      }
     }
+  }
+
+  private renderEmotePicker(): React.ReactNode {
+    return (
+      <FactionBorder className={EmotePicker} type={BorderType.Secondary} background={BorderBackground.Black}>
+        {emoteNames.map((name) => (
+          <TooltipSource
+            key={name}
+            className={EmotePickerEmote}
+            tooltipID={`chat-emote-${name}`}
+            positionType='mouse'
+            content={() => getEmoteCode(name)}
+            onClick={this.insertEmote.bind(this, name)}
+          >
+            <img src={emoteImages[name]} />
+          </TooltipSource>
+        ))}
+      </FactionBorder>
+    );
+  }
+
+  // The chat server turns the code into the image.
+  private insertEmote(name: string, e: React.MouseEvent): void {
+    // This click closes the picker, so Chat's click-outside check would no longer find the target inside chat.
+    e.stopPropagation();
+    const { text } = this.state;
+    const separator = text && !text.endsWith(' ') ? ' ' : '';
+    const newText = `${text}${separator}${getEmoteCode(name)}`;
+    if (newText.length > this.props.maxChatMessageLength) {
+      this.setState({ isEmotePickerOpen: false });
+      return;
+    }
+    this.setState({ text: newText, isEmotePickerOpen: false });
   }
 
   private renderSelectedScope(): React.ReactNode {

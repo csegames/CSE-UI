@@ -16,9 +16,9 @@ import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManif
 import {
   getStringTableValue,
   getTokenizedStringTableValue,
-  StringIDGeneralComma,
-  StringIDGeneralNo,
-  StringIDGeneralYes
+  StringIDGeneralAccept,
+  StringIDGeneralCancel,
+  StringIDGeneralComma
 } from '../../helpers/stringTableHelpers';
 
 const ModalID = 'KeybindInput';
@@ -32,9 +32,10 @@ const StringIDKeybindSequencerPress = 'KeybindSequencerPress';
 const StringIDKeybindSequencerRemove = 'KeybindSequencerRemove';
 const StringIDKeybindSequencerConfirm = 'KeybindSequencerConfirm';
 const StringIDKeybindSequencerBind = 'KeybindSequencerBind';
-const StringIDKeybindSequencerWarning = 'KeybindSequencerWarning';
 const StringIDKeybindSequencerConflict = 'KeybindSequencerConflict';
-const StringIDKeybindSequencerRebind = 'KeybindSequencerRebind';
+const StringIDKeybindSequencerReplacePrompt = 'KeybindSequencerReplacePrompt';
+const StringIDKeybindSequencerReplaceExisting = 'KeybindSequencerReplaceExisting';
+const StringIDKeybindSequencerKeepAll = 'KeybindSequencerKeepAll';
 
 export class KeybindSequencer {
   private keybinds: Dictionary<Keybind>;
@@ -107,14 +108,36 @@ export class KeybindSequencer {
         .join(`${getStringTableValue(StringIDGeneralComma, this.stringTable)} `);
       messageLines.push(
         null,
-        getStringTableValue(StringIDKeybindSequencerWarning, this.stringTable),
         getTokenizedStringTableValue(StringIDKeybindSequencerConflict, this.stringTable, {
           NAME: binding.name,
           CONFLICTS: conflicts
         }),
-        getStringTableValue(StringIDKeybindSequencerRebind, this.stringTable)
+        getStringTableValue(StringIDKeybindSequencerReplacePrompt, this.stringTable)
       );
     }
+    const cancelButton = {
+      text: getStringTableValue(StringIDGeneralCancel, this.stringTable),
+      onClick: this.cancelBind.bind(this)
+    };
+    const buttons = conflictingKeybinds.length
+      ? [
+          {
+            text: getStringTableValue(StringIDKeybindSequencerReplaceExisting, this.stringTable),
+            onClick: this.replaceExistingBind.bind(this)
+          },
+          {
+            text: getStringTableValue(StringIDKeybindSequencerKeepAll, this.stringTable),
+            onClick: this.keepAllBind.bind(this)
+          },
+          cancelButton
+        ]
+      : [
+          {
+            text: getStringTableValue(StringIDGeneralAccept, this.stringTable),
+            onClick: this.keepAllBind.bind(this)
+          },
+          cancelButton
+        ];
     this.dispatch(
       updateModalContent([
         ModalID,
@@ -127,16 +150,7 @@ export class KeybindSequencer {
               )}
             </div>
           ),
-          buttons: [
-            {
-              text: getStringTableValue(StringIDGeneralNo, this.stringTable),
-              onClick: this.cancelBind.bind(this)
-            },
-            {
-              text: getStringTableValue(StringIDGeneralYes, this.stringTable),
-              onClick: this.confirmBind.bind(this)
-            }
-          ]
+          buttons
         }
       ])
     );
@@ -147,7 +161,12 @@ export class KeybindSequencer {
     this.dispatch(hideModal());
   }
 
-  private confirmBind(): void {
+  private keepAllBind(): void {
+    game.setKeybind(this.keybind.id, this.bindIndex, this.binding.value);
+    this.dispatch(hideModal());
+  }
+
+  private replaceExistingBind(): void {
     const conflictingKeybinds = this.getConflictingKeybinds(this.binding);
     for (const conflictingKeybind of conflictingKeybinds) {
       conflictingKeybind.binds.forEach((conflictingBind, conflictingBindIndex) => {

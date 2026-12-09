@@ -8,6 +8,7 @@ import { Dispatch } from '@reduxjs/toolkit';
 import { updateClasses } from '../../redux/gameDefsSlice';
 import { isDataArray } from './manifestDefService';
 import { Faction } from '@csegames/library/dist/camelotunchained/graphql/schema';
+import { cacheNPCClassIconImages } from '../../helpers/imageCacheHelpers';
 
 export const classesManifestID = 'classes';
 
@@ -118,6 +119,7 @@ export function processClasses(dispatch: Dispatch, json: any, version: number): 
   }
 
   dispatch(updateClasses([classesByStringID, classesByNumericID]));
+  cacheNPCClassIconImages(Object.values(classesByNumericID));
 }
 
 function isClassData(obj: any, version: number): boolean {

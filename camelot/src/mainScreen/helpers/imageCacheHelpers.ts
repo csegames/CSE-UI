@@ -9,6 +9,8 @@ import { allFactionData, FactionData, getFactionData } from '../gameData/faction
 import { requestAddImagesToCache, requestRemoveImagesFromCache } from '../dataSources/imageCacheService';
 import { getRaceData } from '../gameData/raceData';
 import { ClassDef } from '../dataSources/manifest/classManifest';
+import { allNPCTierIconImages } from './npcTierHelpers';
+import { hasUnitFrameIconArt } from './classIconHelpers';
 
 let cachedFaction: Faction | null = null;
 
@@ -81,6 +83,18 @@ export function cacheTargetUnitFrameImages(): void {
       factionData.unitFrameDecor2Image
     ]);
   });
+  requestAddImagesToCache(targetUnitFrameRequestor, allNPCTierIconImages);
+}
+
+export function cacheNPCClassIconImages(classDefs: ClassDef[]): void {
+  const urls = new Set<string>();
+  classDefs.forEach((classDef) => {
+    if (!classDef.playerCreatable && hasUnitFrameIconArt(classDef)) {
+      urls.add(classDef.unitFrameIconTransparencyImage);
+      urls.add(classDef.unitFrameIconTransparencySmallImage);
+    }
+  });
+  requestAddImagesToCache(targetUnitFrameRequestor, Array.from(urls));
 }
 
 let cachedRaceID: string | null = null;

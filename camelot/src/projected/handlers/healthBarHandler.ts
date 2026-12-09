@@ -39,19 +39,41 @@ const imageWidth = 512;
 const imageHeight = 128;
 const imageX = 0;
 const imageY = 0;
-const resourceLeftEdge = imageX + 75;
-const resourceWidth = imageX + 512 - resourceLeftEdge * 2;
-const markerY = imageY + 62;
+const resourceLeftEdge = imageX + 128;
+const resourceRightEdge = imageX + 385;
+const resourceWidth = resourceRightEdge - resourceLeftEdge;
+const markerY = imageY + 59;
 const markerWidth = 3;
-const markerHeight = 40;
+const markerHeight = 19;
 const nameX = imageX + 256;
-const nameY = 53;
-const dropShadowOffset = 2;
+const nameY = 46;
+const nameFontSize = 32;
+const nameMaxWidth = 400;
+const nameOutlineWidth = 8;
+// 30% black per copy so the overlap fades toward the outline's edge.
+const nameOutlineStyle = '#0000004d';
+// Coherent caps strokeText width and skips canvas shadows, so the outline is copies of the name stamped on two rings.
+const nameOutlineRings = [
+  { radius: nameOutlineWidth, steps: 16 },
+  { radius: nameOutlineWidth / 2, steps: 8 }
+];
+const nameOutlineOffsets = calcNameOutlineOffsets();
 const arthurianNameStyle = '#ffffff';
 const factionlessNameStyle = '#ffffff';
 const tddNameStyle = '#ffffff';
 const vikingNameStyle = '#ffffff';
 const partiedNameStyle = '#fcba05';
+
+function calcNameOutlineOffsets(): { x: number; y: number }[] {
+  const offsets: { x: number; y: number }[] = [];
+  for (const ring of nameOutlineRings) {
+    for (let step = 0; step < ring.steps; ++step) {
+      const angle = (step / ring.steps) * 2 * Math.PI;
+      offsets.push({ x: Math.cos(angle) * ring.radius, y: Math.sin(angle) * ring.radius });
+    }
+  }
+  return offsets;
+}
 
 function calcResourceMarkerX(offsetX: number, resourceAmount: number): number {
   return offsetX + resourceLeftEdge + clamp(resourceAmount, 0, 1) * resourceWidth;
@@ -147,23 +169,20 @@ export class HealthBarHandler {
           ctx.drawImage(toDraw.unselected, region.x + imageX, region.y + imageY);
         }
 
+        const name = lookupString(content.name);
         const nameStyle = content.isInParty ? partiedNameStyle : toDraw.nameStyle;
-        ctx.fillStyle = '#00000088'; // 50% alpha black for contrast
-        ctx.font = `24px ${font.family}, sans-serif`;
+        const nameDrawX = region.x + nameX;
+        const nameDrawY = region.y + nameY;
+        ctx.font = `${nameFontSize}px ${font.family}, sans-serif`;
         ctx.textAlign = 'center';
-        ctx.lineWidth = 7;
-        ctx.strokeStyle = '#00000088';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(
-          lookupString(content.name),
-          region.x + nameX + dropShadowOffset,
-          region.y + nameY + dropShadowOffset,
-          400
-        );
+        ctx.fillStyle = nameOutlineStyle;
+        for (let i = 0; i < nameOutlineOffsets.length; ++i) {
+          const offset = nameOutlineOffsets[i];
+          ctx.fillText(name, nameDrawX + offset.x, nameDrawY + offset.y, nameMaxWidth);
+        }
         ctx.fillStyle = nameStyle;
-        ctx.lineWidth = 3;
-        ctx.strokeStyle = nameStyle;
-        ctx.fillText(lookupString(content.name), region.x + nameX, region.y + nameY, 400);
+        ctx.fillText(name, nameDrawX, nameDrawY, nameMaxWidth);
       },
       clientAPI.getDebugHints().drawNameplateGrids
     );

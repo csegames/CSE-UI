@@ -59,6 +59,7 @@ interface State {
   isActive: boolean;
   hasUnseenMessages: boolean;
   pendingWhisperTarget?: string; // Character name to start a whisper to; applied by ChatInput.
+  pendingInsertText?: string; // Text to add to the chat input, such as an item link; applied by ChatInput.
 }
 
 interface Snapshot {
@@ -80,16 +81,22 @@ class AChat extends React.Component<Props, State, Snapshot> {
       hasUnseenMessages: false
     };
 
-    // We expose this as a static function so we can trigger whispers from unit frames and context menus.
-    // The HUD editor's drag copy must not take it over, or it would point at that copy after the drag ends.
+    // We expose these as static functions so unit frames and context menus can start whispers and link items.
+    // The HUD editor's drag copy must not take them over, or they would point at that copy after the drag ends.
     if (!props.isDragCopy) {
       Chat.requestWhisper = this.startWhisper.bind(this);
+      Chat.requestItemLink = this.linkItem.bind(this);
     }
   }
 
   // Opens the chat input in whisper mode for the given player (used by left-clicking a chat name).
   private startWhisper(name: string): void {
     this.setState({ pendingWhisperTarget: name, isActive: true });
+  }
+
+  // The tag shows raw in the input for now; the chat server turns it into a link for the readers.
+  private linkItem(instanceID: string): void {
+    this.setState({ pendingInsertText: `{item:${instanceID}}`, isActive: true });
   }
 
   render(): React.ReactNode {
@@ -147,6 +154,8 @@ class AChat extends React.Component<Props, State, Snapshot> {
               sendMessage={this.sendMessage.bind(this)}
               whisperTargetRequest={this.state.pendingWhisperTarget}
               onWhisperTargetConsumed={() => this.setState({ pendingWhisperTarget: undefined })}
+              insertTextRequest={this.state.pendingInsertText}
+              onInsertTextConsumed={() => this.setState({ pendingInsertText: undefined })}
               chatFontSize={chatFontSize}
             />
           </div>
@@ -252,6 +261,10 @@ class AChat extends React.Component<Props, State, Snapshot> {
   }
 
   public static requestWhisper: (name: string) => void = (name: string) => {
+    // Until Chat is initialized, we use a no-op function.
+  };
+
+  public static requestItemLink: (instanceID: string) => void = (instanceID: string) => {
     // Until Chat is initialized, we use a no-op function.
   };
 }

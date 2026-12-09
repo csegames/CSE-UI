@@ -8,7 +8,7 @@ import * as React from 'react';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
 import { getFactionData } from '../../gameData/factionData';
 import { NameplateAlignment, NameplateDecorFlags } from '@csegames/library/dist/camelotunchained/game/types/HUDTypes';
-import { UnitFrameBarLayout } from './UnitFrameBar';
+import { UNIT_FRAME_CORNER_SIZE, UnitFrameBarLayout } from './UnitFrameBar';
 
 // CSS classes
 const Diamond = 'HUD-UnitFrameChrome-Diamond';
@@ -31,8 +31,6 @@ const GEM_STATE_IMAGES: Record<UnitFrameGemState, string> = {
   veil: '/dynamic/factions/assets/unit-frame-gem-veil.png'
 };
 
-const SIDE_DIAMOND_CORNER_SIZE = '1.3vmin';
-const GEM_DIAMOND_CORNER_SIZE = '0.8vmin';
 const NO_SIZE = '0vmin';
 
 type DiamondPosition = 'renown' | 'bottom' | 'gem';
@@ -72,7 +70,7 @@ export class UnitFrameChrome extends React.PureComponent<Props> {
         {hasDecorBox && (
           <FactionBorder
             className={`${DecorBox} ${layout}`}
-            type={BorderType.Primary}
+            type={BorderType.Secondary}
             cornerSize={NO_SIZE}
             background={BorderBackground.PatternSmall}
             factionIDOverride={this.props.factionID}
@@ -82,21 +80,20 @@ export class UnitFrameChrome extends React.PureComponent<Props> {
         <img className={`${Bookend} bottom`} src={factionData.headerFancyBookendImage} />
         {realmRenown && (
           <>
-            {this.renderDiamond('renown', SIDE_DIAMOND_CORNER_SIZE)}
+            {this.renderDiamond('renown')}
             <div className={Renown}>{realmRenown}</div>
           </>
         )}
-        {this.props.hasBottomDiamond && this.renderDiamond('bottom', SIDE_DIAMOND_CORNER_SIZE)}
+        {this.props.hasBottomDiamond && this.renderDiamond('bottom')}
         {!gemState && isClassLevelNumberShown(classLevel) ? (
           <>
-            {this.renderDiamond('gem', GEM_DIAMOND_CORNER_SIZE)}
+            {this.renderDiamond('gem')}
             <div className={ClassLevel}>{classLevel}</div>
           </>
         ) : (
           // Inside the rotated diamond so both share one transform and round to the same pixels.
           this.renderDiamond(
             'gem',
-            GEM_DIAMOND_CORNER_SIZE,
             <>
               {gemState === 'panicked' && <div className={GemPanicGlow} />}
               <img className={Gem} src={gemState ? GEM_STATE_IMAGES[gemState] : factionData.unitFrameClassGemImage} />
@@ -107,12 +104,12 @@ export class UnitFrameChrome extends React.PureComponent<Props> {
     );
   }
 
-  private renderDiamond(position: DiamondPosition, cornerSize: string, content?: React.ReactNode): JSX.Element {
+  private renderDiamond(position: DiamondPosition, content?: React.ReactNode): JSX.Element {
     return (
       <FactionBorder
         className={`${Diamond} ${position}`}
         type={BorderType.Secondary}
-        cornerSize={cornerSize}
+        cornerSize={UNIT_FRAME_CORNER_SIZE}
         background={BorderBackground.PatternSmall}
         factionIDOverride={this.props.factionID}
       >

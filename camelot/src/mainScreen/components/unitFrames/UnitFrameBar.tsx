@@ -11,7 +11,7 @@ import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
 const Root = 'HUD-UnitFrameBar-Root';
 const Content = 'HUD-UnitFrameBar-Content';
 
-const BAR_CORNER_SIZE = '0.9vmin';
+export const UNIT_FRAME_CORNER_SIZE = '1.5vmin';
 
 type UnitFrameBarSlot = 'name' | 'health' | 'secondary';
 export type UnitFrameBarLayout = 'two-bars' | 'three-bars';
@@ -28,7 +28,7 @@ export class UnitFrameBar extends React.Component<Props> {
       <FactionBorder
         className={`${Root} ${this.props.slot} ${this.props.layout}`}
         type={BorderType.Secondary}
-        cornerSize={BAR_CORNER_SIZE}
+        cornerSize={UNIT_FRAME_CORNER_SIZE}
         background={BorderBackground.PatternSmall}
         factionIDOverride={this.props.factionID}
       >

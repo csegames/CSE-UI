@@ -62,6 +62,7 @@ import { GameDefsState } from '../../redux/gameDefsSlice';
 import { AbilityDisplayDef } from '../../dataSources/manifest/abilityDisplayManifest';
 import { EntityResourceIDs } from '@csegames/library/dist/camelotunchained/game/types/EntityResourceIDs';
 import { showToaster } from '../../redux/toastersSlice';
+import { Chat } from '../chat/Chat';
 import { DropTypeAbilityButton } from '../abilityBars/AbilityButtonShared';
 import { AbilityBarSlotDropTargetData } from '../abilityBars/AbilityBarSlot';
 
@@ -92,6 +93,7 @@ const StringIDItemIconActionEquip = 'ItemIconActionEquip';
 const StringIDItemIconActionDrop = 'ItemIconActionDrop';
 const StringIDItemIconActionTrash = 'ItemIconActionTrash';
 const StringIDItemIconActionAbility = 'ItemIconActionAbility';
+const StringIDItemIconActionLinkInChat = 'ItemIconActionLinkInChat';
 const StringIDItemIconTrashModalTitle = 'ItemIconTrashModalTitle';
 const StringIDItemIconTrashModalMessage = 'ItemIconTrashModalMessage';
 const StringIDItemCantBeRepaired = 'ItemIconCantBeRepaired';
@@ -117,12 +119,14 @@ export interface ItemIconDropData {
   slotID: string | null;
   /** Bank tab of the target cell. Omitted means 0. */
   drawerIndex?: number;
+  parentItemID?: string;
 }
 
 interface ReactProps {
   size: string;
   type: ItemLocationType;
   drawerIndex?: number;
+  parentItemID?: string;
   items?: Item[];
   slotIndex?: number;
   slotID?: string;
@@ -433,11 +437,12 @@ class AItemIcon extends React.Component<Props> {
       type: this.props.type,
       slotIndex: this.props.slotIndex ?? null,
       slotID: this.props.slotID ?? null,
-      drawerIndex: this.props.drawerIndex ?? 0
+      drawerIndex: this.props.drawerIndex ?? 0,
+      parentItemID: this.props.parentItemID
     };
   }
 
-  getDropDataItem({ type, slotIndex, slotID, drawerIndex }: ItemIconDropData): Item | undefined {
+  getDropDataItem({ type, slotIndex, slotID, drawerIndex, parentItemID }: ItemIconDropData): Item | undefined {
     switch (type) {
       case ItemLocationType.AccountBank: {
         return this.props.accountBank.find(
@@ -449,6 +454,15 @@ class AItemIcon extends React.Component<Props> {
       }
       case ItemLocationType.Inventory: {
         return this.props.inventoryItems.find((item): boolean => item.location.position === slotIndex);
+      }
+      case ItemLocationType.InContainer: {
+        return this.props.equippedItems.find(
+          (item) =>
+            item.location.type === ItemLocationType.InContainer &&
+            item.location.parentItemID === parentItemID &&
+            (item.location.drawerIndex ?? 0) === (drawerIndex ?? 0) &&
+            item.location.position === slotIndex
+        );
       }
     }
   }
@@ -527,6 +541,14 @@ class AItemIcon extends React.Component<Props> {
           disabled: false // TODO: Item actions are being read from def for now, so can't contain stateful data and will always be enabled
         });
       });
+
+      // Link in Chat (not from the trade window, which also shows the other player's items)
+      if (this.props.type !== ItemLocationType._Trade) {
+        content.push({
+          title: getStringTableValue(StringIDItemIconActionLinkInChat, this.props.stringTable),
+          onClick: () => Chat.requestItemLink(this.props.items![0].instanceID)
+        });
+      }
 
       // Drop
       if (isItemDroppable(this.props.items![0])) {
@@ -808,6 +830,8 @@ class AItemIcon extends React.Component<Props> {
         return MoveItemRequestLocationType.Equipment;
       case ItemLocationType.Inventory:
         return MoveItemRequestLocationType.Inventory;
+      case ItemLocationType.InContainer:
+        return MoveItemRequestLocationType.Container;
       default:
         return MoveItemRequestLocationType.Invalid;
     }
@@ -828,7 +852,7 @@ class AItemIcon extends React.Component<Props> {
       EntityIDTo: this.props.entityID,
       CharacterIDTo: game.characterID,
       PositionTo: slotID !== null ? -1 : slotIndex ?? -1,
-      ContainerIDTo: null,
+      ContainerIDTo: data.parentItemID ?? null,
       DrawerIndexTo: drawerIndex ?? 0,
       GearSlotIDTo: slotID,
       WorldPositionTo: null,
@@ -853,7 +877,7 @@ class AItemIcon extends React.Component<Props> {
         LocationTo: this.getMoveType(item.location.type),
         EntityIDTo: this.props.entityID,
         PositionTo: item.location.position,
-        ContainerIDTo: null,
+        ContainerIDTo: item.location.type === ItemLocationType.InContainer ? item.location.parentItemID ?? null : null,
         CharacterIDTo: game.characterID,
         DrawerIndexTo: getItemDrawerIndex(item),
         GearSlotIDTo:

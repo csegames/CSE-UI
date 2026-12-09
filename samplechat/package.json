@@ -32,7 +32,7 @@
     "build:dev": "webpack --mode development",
     "prettier": "prettier . --write",
     "prestart": "npm run build:dev",
-    "start": "npx static-server -i index/dist.html -c \"*\""
+    "start": "npx static-server -i index.html -c \"*\" dist" 
   },
   "dependencies": {
     "@csegames/library": "file:../library",

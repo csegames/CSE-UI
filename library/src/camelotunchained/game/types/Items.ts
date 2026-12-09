@@ -4,8 +4,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ArrayMap } from '../../../_baseGame/types/ObjectMap';
-import { EntityResource } from '../GameClientModels/EntityState';
+import { isArrayOf, isJsonRecord, isNumber, isOptional, isString } from '../../../_baseGame/jsonUtils';
+import { EntityResource, isEntityResource } from '../GameClientModels/EntityState';
 
 export enum ItemActionUIReaction {
   None = 'None',
@@ -18,6 +18,10 @@ export enum ItemActionUIReaction {
 export interface ItemStat {
   id: number;
   value: number;
+}
+
+export function isItemStat(value: unknown): value is ItemStat {
+  return isJsonRecord(value) && isNumber(value['id']) && isNumber(value['value']);
 }
 
 // Keep in synce with ItemLocationType.cs
@@ -43,6 +47,16 @@ export interface ItemLocation {
   parentItemID?: string;
 }
 
+export function isItemLocation(value: unknown): value is ItemLocation {
+  return (
+    isJsonRecord(value) &&
+    isNumber(value['type']) &&
+    isNumber(value['position']) &&
+    isNumber(value['drawerIndex']) &&
+    isOptional(value['parentItemID'], isString)
+  );
+}
+
 export interface ItemAction {
   id: string;
   uiReaction: ItemActionUIReaction;
@@ -62,6 +76,22 @@ export interface Item {
   modSets: number[];
   ingredientEffects: number[];
   unitCount: number;
+}
+
+export function isItem(value: unknown): value is Item {
+  return (
+    isJsonRecord(value) &&
+    isNumber(value['defID']) &&
+    isString(value['instanceID']) &&
+    isItemLocation(value['location']) &&
+    isNumber(value['containerColor']) &&
+    isArrayOf(value['resources'], isEntityResource) &&
+    isArrayOf(value['stats'], isItemStat) &&
+    isString(value['stackHash']) &&
+    isArrayOf(value['modSets'], isNumber) &&
+    isArrayOf(value['ingredientEffects'], isNumber) &&
+    isNumber(value['unitCount'])
+  );
 }
 
 export interface CraftingStationData {

@@ -27,7 +27,7 @@ const ActionButton = 'HUD-AddFriendFoeDialog-ActionButton';
 
 // String IDs
 export const StringIDFriendFoeAddFriendToList = 'FriendFoeAddFriendToList';
-const StringIDFriendFoeAddFoeToList = 'FriendFoeAddFoeToList';
+export const StringIDFriendFoeAddFoeToList = 'FriendFoeAddFoeToList';
 const StringIDFriendFoeInvitationSent = 'FriendFoeInvitationSent';
 const StringIDFriendFoePlayerBlocked = 'FriendFoePlayerBlocked';
 const StringIDFriendFoeInvitationFailed = 'FriendFoeInvitationFailed';

@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import { isArrayOf, isRecordOf, isString, JsonValue } from '../_baseGame/jsonUtils';
 import './generated/uce-chat-v3';
 import {
   ConnectedResponse,
@@ -18,9 +19,6 @@ import {
   ReceivedResponse,
   RoomRecord
 } from './generated/uce-chat-v3';
-
-type JsonValue = string | number | boolean | null | JsonValue[] | JsonRecord;
-type JsonRecord = { [key: string]: JsonValue };
 
 function isConnectedResponse(obj: unknown): obj is ConnectedResponse {
   var json = obj as JsonValue;
@@ -82,20 +80,6 @@ function isReceivedResponse(obj: unknown): obj is ReceivedResponse {
     typeof json['content'] === 'string' &&
     isArrayOf(json['embeds'], isEmbedRecord)
   );
-}
-
-function isArrayOf<T>(obj: unknown, func: (x: unknown) => x is T): obj is T[] {
-  var json = obj as JsonValue;
-  return Array.isArray(json) && json.every(func);
-}
-
-function isRecordOf<T>(obj: unknown, func: (x: unknown) => x is T): obj is Record<string, T> {
-  var json = obj as JsonValue;
-  return json !== null && typeof json === 'object' && Object.values(json).every(func);
-}
-
-function isString(obj: unknown): obj is string {
-  return typeof obj === 'string';
 }
 
 function isErrorReturn(obj: unknown): obj is ErrorReturn {

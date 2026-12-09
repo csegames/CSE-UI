@@ -14,8 +14,10 @@ import {
   socialSubscription,
   SocialSubscriptionResult
 } from './socialGraphQLConstants';
-import { updateFriends, updateSocialSettings, updateSocialState } from '../redux/socialSlice';
-import { FriendInvite } from '@csegames/library/dist/camelotunchained/graphql/schema';
+import { updateFriends, updateSocialSettings } from '../redux/socialSlice';
+import { FriendInvite, SocialSettings } from '@csegames/library/dist/camelotunchained/graphql/schema';
+import { UserInteractions } from '@csegames/library/dist/chat/generated/uce-chat-v3';
+import { chatHistory } from '../components/chat/ChatHistory';
 
 function isReceivedFriendInvite(invite: FriendInvite, selfAccountID: string): boolean {
   return invite.from?.id !== selfAccountID;
@@ -60,14 +62,29 @@ export class SocialService extends WithWebInterface(ExternalDataSource) {
   }
 
   private handleSocialQuery(result: SocialQueryResult): void {
-    this.dispatch(updateSocialState(result));
+    if (result.social) this.onSettingsUpdate(result.social);
+    if (result.friends) this.dispatch(updateFriends(result.friends));
   }
 
   private handleSocialUpdate(result: SocialSubscriptionResult): void {
-    this.dispatch(updateSocialSettings(result.social!));
+    if (result.social) this.onSettingsUpdate(result.social);
   }
 
   private handleFriendsUpdate(result: FriendsSubscriptionResult): void {
-    this.dispatch(updateFriends(result.friends!));
+    if (result.friends) this.dispatch(updateFriends(result.friends));
+  }
+
+  private onSettingsUpdate(settings: SocialSettings): void {
+    this.dispatch(updateSocialSettings(settings));
+    const toMute = [];
+    for (const override of settings?.overrides ?? []) {
+      if ((override?.blocked ?? UserInteractions.None) & UserInteractions.Chat && override?.account?.id) {
+        // relatively fast to check as long as there are no actual matches
+        toMute.push(override.account.id);
+      }
+    }
+    if (toMute.length) {
+      chatHistory.removeLinesFromAccounts(toMute);
+    }
   }
 }

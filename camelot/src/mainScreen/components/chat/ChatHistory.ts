@@ -51,6 +51,15 @@ class ChatHistory {
     this.listeners.forEach((listener) => listener());
   }
 
+  public removeLinesFromAccounts(accountIDs: string[]): void {
+    const first = this.lines.find((line) => line.isFromAccounts(accountIDs));
+    if (!first) return;
+
+    const lines = this.lines.filter((line) => !line.isFromAccounts(accountIDs));
+    this.lines = lines;
+    this.listeners.forEach((listener) => listener());
+  }
+
   public addListener(listener: ChatHistoryListener): ListenerHandle {
     this.listeners.push(listener);
     return {

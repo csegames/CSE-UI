@@ -11,6 +11,9 @@ import { registerUISlashCommands } from '../../slashCommands/uiCommands';
 import { registerPartySlashCommands } from '../../slashCommands/partyCommands';
 import { SlashCommandRegistry } from '@csegames/library/dist/_baseGame/slashCommandRegistry';
 import { AppDispatch, RootState, store } from '../../redux/store';
+import { EmoteHandler } from './handlers/EmoteHandler';
+import { ItemHandler } from './handlers/ItemHandler';
+import { LocalizedStringHandler } from './handlers/LocalizedStringHandler';
 
 // one-time setup that shouldn't be tied to react lifecycles
 export const slashCommands = new SlashCommandRegistry<RootState, AppDispatch>(() => store.getState(), store.dispatch);
@@ -20,6 +23,10 @@ handles.push(...registerUISlashCommands(slashCommands));
 handles.push(...registerPartySlashCommands(slashCommands));
 
 export const chatRenderer = MessageRenderer.create(ChatMessageRendererOptions.Instance);
+chatRenderer.addHandler(new EmoteHandler());
+chatRenderer.addHandler(new ItemHandler());
+chatRenderer.addHandler(new LocalizedStringHandler());
+
 export const chatLogging = new LoggingListener();
 chatLogging.enabled = false;
 

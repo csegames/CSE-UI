@@ -12,6 +12,7 @@ import { BuildingPlotMapUISettings, AttackingFactions } from '../types/BuildingP
 import { Faction, ObjectiveState, Vec3f } from '../../webAPI/definitions';
 import { Item } from '../types/Items';
 import { StatusState } from './StatusState';
+import { isJsonRecord, isNumber, isString } from '../../../_baseGame/jsonUtils';
 
 // This should map to UI::ObjectiveSnapshot
 export interface ObjectiveStateModel {
@@ -82,6 +83,18 @@ export interface EntityResource {
   // Cap on restoring the resource. Below max while part of it is locked.
   limit: number;
   changeRate: number;
+}
+
+export function isEntityResource(value: unknown): value is EntityResource {
+  return (
+    isJsonRecord(value) &&
+    isString(value['name']) &&
+    isNumber(value['current']) &&
+    isString(value['id']) &&
+    isNumber(value['max']) &&
+    isNumber(value['limit']) &&
+    isNumber(value['changeRate'])
+  );
 }
 
 export interface EntityStat {

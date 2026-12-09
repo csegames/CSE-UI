@@ -156,6 +156,18 @@ export enum TransactionType {
   CSE = 5,
 }
 
+export enum UserInteractions {
+  None = 0,
+  Chat = 2,
+  FriendInvite = 4,
+  PartyInvite = 8,
+  PartyApplication = 16,
+  GuildInvite = 32,
+  GuildApplication = 64,
+  SendMail = 128,
+  All = 254,
+}
+
 export interface AuthRequest {
   id: number;
   token: string;
@@ -264,7 +276,9 @@ export interface PongMessage {
 
 export interface ReceivedResponse {
   sentAt: number;
+  isPlayer: boolean;
   senderID: CharacterID;
+  accountID: AccountID;
   senderName: string;
   senderFaction: Faction;
   room: RoomRecord;

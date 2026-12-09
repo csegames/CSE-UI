@@ -28,6 +28,8 @@ interface ReactProps extends React.HTMLAttributes<HTMLDivElement> {
   type: ItemLocationType;
   /** Bank tab (or container drawer) this grid shows. Defaults to 0. */
   drawerIndex?: number;
+  /** For InContainer grids: the instance ID of the bag this grid shows. */
+  parentItemID?: string;
   maxSlots: number;
   items: Item[];
   searchValue: string;
@@ -54,6 +56,7 @@ class AFactionStorageGrid extends React.Component<Props> {
     const {
       type,
       drawerIndex,
+      parentItemID,
       maxSlots,
       items,
       searchValue,
@@ -92,6 +95,7 @@ class AFactionStorageGrid extends React.Component<Props> {
                     <ItemIcon
                       type={type}
                       drawerIndex={drawerIndex ?? 0}
+                      parentItemID={parentItemID}
                       slotImageURL={factionData.squareBackgroundImage}
                       items={items}
                       size={`${BASE_CELL_SIZE_VMIN}vmin`}

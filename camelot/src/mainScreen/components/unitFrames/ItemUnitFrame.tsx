@@ -7,7 +7,11 @@
 import * as React from 'react';
 import { connect } from 'react-redux';
 import { RootState } from '../../redux/store';
-import { AnyEntityStateModel } from '@csegames/library/dist/camelotunchained/game/GameClientModels/EntityState';
+import {
+  AnyEntityStateModel,
+  EntityResource
+} from '@csegames/library/dist/camelotunchained/game/GameClientModels/EntityState';
+import { getUnitFrameResourceText } from '../../helpers/characterHelpers';
 import { TargetPosition } from './TargetPosition';
 import StatusEffects from './StatusEffects';
 import { Faction } from '@csegames/library/dist/camelotunchained/webAPI/definitions';
@@ -21,6 +25,7 @@ import HealthFactionlessURL from '../../../images/resource-unit-frames/Resource-
 import { UnitFrameChrome } from './UnitFrameChrome';
 import { UnitFrameChromeFront } from './UnitFrameChromeFront';
 import { UnitFrameBar } from './UnitFrameBar';
+import { StringIDUnitFrameResourceHealth } from './PlayerUnitFrame';
 
 // CSS classes
 const Root = 'HUD-ItemUnitFrame-Root';
@@ -29,6 +34,7 @@ const Name = 'HUD-ItemUnitFrame-Name';
 const HealthBarContainer = 'HUD-ItemUnitFrame-HealthBarContainer';
 const HealthBarFill = 'HUD-ItemUnitFrame-HealthBarFill';
 const Marker = 'HUD-ItemUnitFrame-Marker';
+const HealthText = 'HUD-ItemUnitFrame-HealthText';
 const Position = 'HUD-ItemUnitFrame-Position';
 
 const FULL_HEALTH_PERCENT = 1;
@@ -53,9 +59,8 @@ interface InjectedProps {
 
 type Props = ReactProps & InjectedProps;
 
-function getHealthPercent(entity: AnyEntityStateModel): number {
-  const health = Object.values(entity.resources ?? {})[0];
-  return health ? health.current / health.max : FULL_HEALTH_PERCENT;
+function getHealth(entity: AnyEntityStateModel): EntityResource | undefined {
+  return Object.values(entity.resources ?? {})[0];
 }
 
 class AItemUnitFrame extends React.Component<Props> {
@@ -95,13 +100,19 @@ class AItemUnitFrame extends React.Component<Props> {
 
   private renderHealthBar(entity: AnyEntityStateModel): JSX.Element {
     const healthImage = healthImageByFaction[Faction[entity.faction]] ?? HealthArtURL;
-    const healthPercent = getHealthPercent(entity);
+    const health = getHealth(entity);
+    const healthPercent = health ? health.current / health.max : FULL_HEALTH_PERCENT;
 
     return (
       <div className={HealthBarContainer}>
         <img src={healthImage} className={HealthBarFill} style={{ width: `${healthPercent * 100}%` }} />
         {healthPercent < FULL_HEALTH_PERCENT && (
           <div className={Marker} style={{ right: `calc(100% - ${healthPercent * 100}%)` }} />
+        )}
+        {health && (
+          <div className={HealthText}>
+            {getUnitFrameResourceText(StringIDUnitFrameResourceHealth, health, this.props.stringTable)}
+          </div>
         )}
       </div>
     );

@@ -7,15 +7,13 @@
 import * as React from 'react';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
 import { NameplateDecorFlags } from '@csegames/library/dist/camelotunchained/game/types/HUDTypes';
-import { UnitFrameBarLayout } from './UnitFrameBar';
+import { UNIT_FRAME_CORNER_SIZE, UnitFrameBarLayout } from './UnitFrameBar';
 
 // CSS classes
 const IconDiamond = 'HUD-UnitFrameChromeFront-IconDiamond';
 const Icon = 'HUD-UnitFrameChromeFront-Icon';
 const DecorBoxCorners = 'HUD-UnitFrameChromeFront-DecorBoxCorners';
 
-const ICON_DIAMOND_CORNER_SIZE = '1.6vmin';
-const DECOR_BOX_CORNER_SIZE = '2.5vmin';
 const NO_SIZE = '0vmin';
 
 interface Props {
@@ -36,8 +34,8 @@ export class UnitFrameChromeFront extends React.PureComponent<Props> {
           // Only the corners, so the box's background and lines can stay behind the bars.
           <FactionBorder
             className={`${DecorBoxCorners} ${this.props.layout}`}
-            type={BorderType.Primary}
-            cornerSize={DECOR_BOX_CORNER_SIZE}
+            type={BorderType.Secondary}
+            cornerSize={UNIT_FRAME_CORNER_SIZE}
             borderSize={NO_SIZE}
             factionIDOverride={this.props.factionID}
           />
@@ -45,7 +43,7 @@ export class UnitFrameChromeFront extends React.PureComponent<Props> {
         <FactionBorder
           className={IconDiamond}
           type={BorderType.Secondary}
-          cornerSize={ICON_DIAMOND_CORNER_SIZE}
+          cornerSize={UNIT_FRAME_CORNER_SIZE}
           background={BorderBackground.PatternSmall}
           factionIDOverride={this.props.factionID}
         />

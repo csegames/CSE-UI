@@ -1349,7 +1349,7 @@ $ShieldMarkerOutlineColor: #032a30;
   object-position: top left;
 }
 
-.HUD-PlayerUnitFrame-PrimaryResourceText {
+%unit-frame-health-text {
   display: none;
   position: absolute;
   top: 50%;
@@ -1360,6 +1360,10 @@ $ShieldMarkerOutlineColor: #032a30;
   font-family: 'CaudexBold', serif;
   color: white;
   text-shadow: 0 0 0.5vmin black, 0 0 0.5vmin black, 0 0 0.5vmin black;
+}
+
+.HUD-PlayerUnitFrame-PrimaryResourceText {
+  @extend %unit-frame-health-text;
 }
 
 .HUD-PlayerUnitFrame-FrameRoot:hover .HUD-PlayerUnitFrame-PrimaryResourceText {
@@ -1998,10 +2002,10 @@ $StatusEffectNeutralColor: white;
 }
 
 .HUD-ItemUnitFrame-FrameRoot {
+  @extend .blankMouseTarget;
   position: relative;
   width: 31.5vmin;
   height: 10.9vmin;
-  pointer-events: none;
 }
 
 // Just under the health bar.
@@ -2042,6 +2046,14 @@ $StatusEffectNeutralColor: white;
   position: absolute;
   top: 0;
   background-color: white;
+}
+
+.HUD-ItemUnitFrame-HealthText {
+  @extend %unit-frame-health-text;
+}
+
+.HUD-ItemUnitFrame-FrameRoot:hover .HUD-ItemUnitFrame-HealthText {
+  display: block;
 }
 
 .HUD-ItemUnitFrame-Position {
@@ -6007,14 +6019,6 @@ $ReadySheenTravel: (100% - $ReadySheenHeight) / $ReadySheenHeight * 100%;
   width: 100%;
 }
 
-.HUD-ItemTooltip-HeaderRow {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: flex-end;
-  margin: 0 0 0.5vmin;
-}
-
 .HUD-ItemTooltip-TypeSlotLabel {
   position: relative;
   font-family: Caudex;
@@ -6126,100 +6130,6 @@ $ReadySheenTravel: (100% - $ReadySheenHeight) / $ReadySheenHeight * 100%;
   font-size: 1rem;
   color: white;
   text-align: left;
-}
-
-.HUD-ItemTooltip-StatGroup {
-  width: 100%;
-  &:not(:last-child) {
-    margin-bottom: 1vmin;
-  }
-}
-
-.HUD-ItemTooltip-StatGroupList {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  &:not(:last-child) {
-    margin-bottom: 1vmin;
-  }
-}
-
-.HUD-ItemTooltip-StatContainer {
-  width: 100%;
-}
-
-.HUD-ItemTooltip-ResourceGroup {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  width: 100%;
-  &:not(:last-child) {
-    margin-bottom: 1vmin;
-  }
-  &:empty {
-    display: none;
-  }
-}
-
-.HUD-ItemTooltip-ResourceContainer {
-  width: 100%;
-}
-
-.HUD-ItemTooltip-Slots {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  width: 100%;
-}
-
-.HUD-ItemTooltip-SlotsIcons {
-  display: flex;
-  align-items: center;
-}
-
-.HUD-ItemTooltip-SlotsIcon {
-  margin: 0 0.5vmin;
-}
-
-.HUD-ItemTooltip-BottomText {
-  width: 100%;
-  font-size: 1rem;
-  margin-top: 1vmin;
-}
-
-.HUD-ItemStat-Root {
-  display: flex;
-  flex-shrink: 0;
-  justify-content: flex-end;
-  align-items: center;
-}
-
-.HUD-ItemStat-Name {
-  margin-right: auto;
-  font-size: 1rem;
-  flex-grow: 1;
-}
-
-.HUD-ItemStat-Value {
-  font-size: 1rem;
-}
-
-.HUD-ItemStat-Icon {
-  display: inline;
-  margin-right: 0.5vmin;
-}
-
-.HUD-ItemStat-Compare {
-  margin-left: 0.5vmin;
-  font-size: 1rem;
-}
-
-.HUD-ItemStat-ComparePositive {
-  color: #dfba79;
-}
-
-.HUD-ItemStat-CompareNegative {
-  color: #aa9b81;
 }
 
 .HUD-ItemResource-Root {
@@ -6473,12 +6383,34 @@ $ReadySheenTravel: (100% - $ReadySheenHeight) / $ReadySheenHeight * 100%;
   padding: 0.25vmin 1.85vmin 0.25vmin 0.75vmin;
 }
 
-.HUD-Chat-SenderName {
+.HUD-Chat-SenderName.interactive {
   pointer-events: all;
   cursor: pointer;
   &:hover {
     text-decoration: underline;
   }
+}
+
+// Sized in em so they follow the player's chat font size setting.
+.HUD-Chat-FactionIcon,
+.HUD-Chat-EmoteImage {
+  width: 1em;
+  height: 1em;
+  vertical-align: middle;
+}
+
+.HUD-Chat-FactionIcon {
+  margin-right: 0.2em;
+}
+
+// TooltipSource renders a div, which would otherwise put the link on its own line.
+.HUD-Chat-ItemLinkTooltip {
+  display: inline-block;
+}
+
+.HUD-Chat-ItemLink {
+  color: #ffc000;
+  text-decoration: underline;
 }
 
 .HUD-Chat-Form {
@@ -6536,6 +6468,58 @@ $ReadySheenTravel: (100% - $ReadySheenHeight) / $ReadySheenHeight * 100%;
   border: none;
   background-color: transparent;
   cursor: pointer;
+}
+
+// Sits in the strip under the message scrollbar, left of the input.
+.HUD-Chat-EmoteButton {
+  @extend .blankMouseTarget;
+  position: absolute;
+  top: 0;
+  left: -1.6vmin;
+  width: 1.5vmin;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: Caudex;
+  font-size: 1.8rem;
+  color: #aaa9a9;
+  cursor: pointer;
+
+  &:hover,
+  &.open {
+    color: white;
+  }
+}
+
+// Seven emotes per row: 7 x 3.5vmin cells fit the 25vmin inside the padding.
+.HUD-Chat-EmotePicker {
+  position: absolute;
+  left: -1.6vmin;
+  bottom: 3.5vmin;
+  width: 26vmin;
+  padding: 0.5vmin;
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.HUD-Chat-EmotePicker-Emote {
+  position: relative;
+  box-sizing: border-box;
+  width: 3vmin;
+  height: 3vmin;
+  margin: 0.25vmin;
+  padding: 0.4vmin;
+  cursor: pointer;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .HUD-Chat-DefaultMessageTarget {

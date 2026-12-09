@@ -35,4 +35,8 @@ export abstract class ChatLine {
   }
 
   public abstract render(): React.ReactChild;
+
+  public isFromAccounts(accountIDs: string[]): boolean {
+    return false;
+  }
 }

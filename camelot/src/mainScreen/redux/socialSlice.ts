@@ -20,7 +20,6 @@ import {
   callRejectFriendInvite,
   callRemoveFriend
 } from '../helpers/rest/friendsRestCalls';
-import { SocialQueryResult } from '../dataSources/socialGraphQLConstants';
 
 export interface SocialState extends CallState {
   friends: FriendsList;
@@ -53,10 +52,6 @@ export const socialSlice = createSlice({
   name: 'social',
   initialState: getInitialState(),
   reducers: {
-    updateSocialState: (state, action: PayloadAction<SocialQueryResult>) => {
-      state.friends = action.payload.friends!;
-      state.settings = action.payload.social!;
-    },
     updateSocialSettings: (state, action: PayloadAction<SocialSettings>) => {
       state.settings = action.payload;
     },
@@ -76,4 +71,4 @@ export const socialSlice = createSlice({
   }
 });
 
-export const { updateSocialState, updateSocialSettings, updateFriends } = socialSlice.actions;
+export const { updateSocialSettings, updateFriends } = socialSlice.actions;

@@ -13,9 +13,11 @@ import {
   getTokenizedStringTableValue,
   StringIDGeneralAttention,
   StringIDGeneralCancel,
+  StringIDGeneralComma,
   StringIDGeneralConfirm,
   StringIDGeneralContinue
 } from './stringTableHelpers';
+import { printWithSeparator } from '@csegames/library/dist/_baseGame/utils/numberUtils';
 import {
   callCreateInvitation,
   callKick,
@@ -502,4 +504,16 @@ export function getLockedResourceRatio(resource: EntityResource): number {
 // Design wants the shield sized against the health bar, not against its own max.
 export function getShieldRatio(shield: EntityResource, health: EntityResource): number {
   return health.max > 0 ? Math.min(shield.current / health.max, 1) : 0;
+}
+
+export function getUnitFrameResourceText(
+  stringID: string,
+  resource: EntityResource,
+  stringTable: Record<string, StringTableEntryDef>
+): string {
+  const separator = getStringTableValue(StringIDGeneralComma, stringTable);
+  return getTokenizedStringTableValue(stringID, stringTable, {
+    CURRENT: printWithSeparator(Math.floor(resource.current), separator),
+    MAX: printWithSeparator(Math.floor(resource.max), separator)
+  });
 }

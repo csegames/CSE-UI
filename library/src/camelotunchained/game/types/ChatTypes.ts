@@ -1,5 +1,6 @@
 // Should map to the Scopes enum in Scopes.cs (CSEverything.sln)
 export const ChatScopesServer = {
+  Faction: 'faction',
   Guild: 'guild',
   Global: 'global',
   Local: 'say',

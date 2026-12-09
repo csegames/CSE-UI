@@ -21,8 +21,9 @@ import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { FactionStorageGrid } from './FactionStorageGrid';
 import { BaseHUDWidgetDraggableHandle } from '../BaseHUDWidgetDraggableHandle';
 import { MoneyDisplay } from '../../../shared/components/MoneyDisplay';
-import { CurrencyID, getCurrency } from '../../helpers/itemHelpers';
+import { CurrencyID, getCurrency, getItemEquippedInGearSlot } from '../../helpers/itemHelpers';
 import { FactionScrollArea } from '../FactionScrollArea';
+import { ItemIcon } from '../items/ItemIcon';
 
 // Images are imported so that WebPack can find them (and give us errors if they are missing).
 import BackpackIconURL from '../../../images/icons/inventory/icon-storage-backpack.png';
@@ -48,6 +49,10 @@ requestAddImagesToCache(Root, [BackpackIconURL]);
 // String IDs
 const StringIDInventoryTitle = 'InventoryTitle';
 
+// Bag row setup data
+const BagGearSlotIDs = ['Bag1', 'Bag2', 'Bag3', 'Bag4', 'Bag5'];
+const BagSlotSizeVmin = 7; // matches .HUD-Inventory-BagSlotRoot (7vmin)
+
 interface State {
   searchValue: string;
 }
@@ -62,6 +67,7 @@ interface InjectedProps {
   wallet: Item[];
   itemsByNumericID: Record<number, ItemDef>;
   stringTable: Record<string, StringTableEntryDef>;
+  equippedItems: Item[];
   dispatch?: Dispatch;
 }
 
@@ -116,37 +122,49 @@ class AInventory extends React.Component<Props, State> {
         <FactionBorder className={BagSlotRoot} type={BorderType.Decorative} background={BorderBackground.PatternSmall}>
           <img className={BackpackIcon} src={BackpackIconURL} />
         </FactionBorder>
-        <FactionBorder
-          className={`${BagSlotRoot} disabled`}
-          type={BorderType.Decorative}
-          background={BorderBackground.PatternSmall}
-        ></FactionBorder>
-        <FactionBorder
-          className={`${BagSlotRoot} disabled`}
-          type={BorderType.Decorative}
-          background={BorderBackground.PatternSmall}
-        />
-        <FactionBorder
-          className={`${BagSlotRoot} disabled`}
-          type={BorderType.Decorative}
-          background={BorderBackground.PatternSmall}
-        />
-        <FactionBorder
-          className={`${BagSlotRoot} disabled`}
-          type={BorderType.Decorative}
-          background={BorderBackground.PatternSmall}
-        />
-        <FactionBorder
-          className={`${BagSlotRoot} disabled`}
-          type={BorderType.Decorative}
-          background={BorderBackground.PatternSmall}
-        />
-        <FactionBorder
-          className={`${BagSlotRoot} disabled`}
-          type={BorderType.Decorative}
-          background={BorderBackground.PatternSmall}
-        />
+        {BagGearSlotIDs.map((slotID) => {
+          const bag = getItemEquippedInGearSlot(this.props.equippedItems, this.props.itemsByNumericID, slotID);
+          return (
+            <FactionBorder key={slotID} className={BagSlotRoot} type={BorderType.Decorative} background={BorderBackground.PatternSmall}>
+              <ItemIcon type={ItemLocationType.Equipped} slotID={slotID} items={bag ? [bag] : []} size={`${BagSlotSizeVmin}vmin`} />
+            </FactionBorder>
+          );
+        })}
       </div>
+    );
+  }
+
+  private renderBagRows(): React.ReactNode {
+    return BagGearSlotIDs.map((slotID) => {
+      const bag = getItemEquippedInGearSlot(this.props.equippedItems, this.props.itemsByNumericID, slotID);
+      if (!bag) return null;
+      const drawers = this.props.itemsByNumericID[bag.defID]?.containerDrawers ?? [];
+      return drawers.map((drawer, d) => (
+        <div className={StorageRow} key={`${bag.instanceID}-${d}`}>
+          <FactionBorder className={StorageIconContainer} type={BorderType.Decorative} background={BorderBackground.PatternSmall}>
+            <img className={BackpackIcon} src={BackpackIconURL} />
+          </FactionBorder>
+          <FactionStorageGrid
+            type={ItemLocationType.InContainer}
+            parentItemID={bag.instanceID}
+            drawerIndex={d}
+            className={StorageGrid}
+            maxSlots={drawer.maxItemPositions}
+            cellsPerRow={8}
+            items={this.getBagItems(bag.instanceID, d)}
+            searchValue={this.state.searchValue}
+          />
+        </div>
+      ));
+    });
+  }
+
+  private getBagItems(bagInstanceID: string, drawerIndex: number): Item[] {
+    return this.props.equippedItems.filter(
+      (item) =>
+        item.location.type === ItemLocationType.InContainer &&
+        item.location.parentItemID === bagInstanceID &&
+        (item.location.drawerIndex ?? 0) === drawerIndex
     );
   }
 
@@ -171,6 +189,7 @@ class AInventory extends React.Component<Props, State> {
               searchValue={this.state.searchValue}
             />
           </div>
+          {this.renderBagRows()}
         </div>
       </FactionScrollArea>
     );
@@ -189,7 +208,8 @@ const mapStateToProps = (state: RootState, ownProps: ReactProps): Props => {
     inventoryItems,
     wallet,
     itemsByNumericID: state.gameDefs.itemsByNumericID,
-    stringTable: state.stringTable.stringTable
+    stringTable: state.stringTable.stringTable,
+    equippedItems: state.inventory.equipment
   };
 };
 

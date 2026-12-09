@@ -16,6 +16,7 @@ export interface ChatScopeDisplayData {
   leftStringID?: string; // optional left message
   color: string;
   selectionType: SelectionType;
+  showFaction: boolean;
 }
 
 export const allChatScopeDisplayData: Record<ChatScope, ChatScopeDisplayData> = {
@@ -24,28 +25,40 @@ export const allChatScopeDisplayData: Record<ChatScope, ChatScopeDisplayData> = 
     descriptionStringID: 'ChatScopeDescriptionCombat',
     missingStringID: 'ChatScopeMissingCombat',
     color: '#ffffff',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Console]: {
     nameStringID: 'ChatScopeNameConsole',
     descriptionStringID: 'ChatScopeDescriptionConsole',
     missingStringID: 'ChatScopeMissingConsole',
     color: '#b3b3b3',
-    selectionType: SelectionType.PinnedVisible
+    selectionType: SelectionType.PinnedVisible,
+    showFaction: false
   },
   [ChatScopes.Error]: {
     nameStringID: 'ChatScopeNameError',
     descriptionStringID: 'ChatScopeDescriptionError',
     missingStringID: 'ChatScopeMissingError',
     color: '#ef0e0e',
-    selectionType: SelectionType.PinnedVisible
+    selectionType: SelectionType.PinnedVisible,
+    showFaction: false
+  },
+  [ChatScopes.Faction]: {
+    nameStringID: 'ChatScopeNameFaction',
+    descriptionStringID: 'ChatScopeDescriptionFaction',
+    missingStringID: 'ChatScopeMissingFaction',
+    color: '#a6e05a',
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Global]: {
     nameStringID: 'ChatScopeNameGlobal',
     descriptionStringID: 'ChatScopeDescriptionGlobal',
     missingStringID: 'ChatScopeMissingGlobal',
     color: '#ecec00',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Guild]: {
     nameStringID: 'ChatScopeNameGuild',
@@ -54,21 +67,24 @@ export const allChatScopeDisplayData: Record<ChatScope, ChatScopeDisplayData> = 
     joinedStringID: 'ChatScopeJoinedGuild',
     leftStringID: 'ChatScopeLeftGuild',
     color: '#1fcd2b',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Local]: {
     nameStringID: 'ChatScopeNameLocal',
     descriptionStringID: 'ChatScopeDescriptionLocal',
     missingStringID: 'ChatScopeMissingLocal',
     color: '#b3b3b3',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: true
   },
   [ChatScopes.Loopback]: {
     nameStringID: 'ChatScopeNameLoopback',
     descriptionStringID: 'ChatScopeDescriptionLoopback',
     missingStringID: 'ChatScopeMissingLooopback',
     color: '#b3b3b3',
-    selectionType: SelectionType.Hidden
+    selectionType: SelectionType.Hidden,
+    showFaction: false
   },
   [ChatScopes.Officer]: {
     nameStringID: 'ChatScopeNameOfficer',
@@ -77,7 +93,8 @@ export const allChatScopeDisplayData: Record<ChatScope, ChatScopeDisplayData> = 
     joinedStringID: 'ChatScopeJoinedOfficer',
     leftStringID: 'ChatScopeLeftOfficer',
     color: '#c885e0',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Party]: {
     nameStringID: 'ChatScopeNameParty',
@@ -86,21 +103,24 @@ export const allChatScopeDisplayData: Record<ChatScope, ChatScopeDisplayData> = 
     joinedStringID: 'ChatScopeJoinedParty',
     leftStringID: 'ChatScopeLeftParty',
     color: '#fcba05',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Shout]: {
     nameStringID: 'ChatScopeNameShout',
     descriptionStringID: 'ChatScopeDescriptionShout',
     missingStringID: 'ChatScopeMissingShout',
     color: '#d92e8e',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: true
   },
   [ChatScopes.Trade]: {
     nameStringID: 'ChatScopeNameTrade',
     descriptionStringID: 'ChatScopeDescriptionTrade',
     missingStringID: 'ChatScopeMissingTrade',
     color: '#6257ff',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Warband]: {
     nameStringID: 'ChatScopeNameWarband',
@@ -109,21 +129,24 @@ export const allChatScopeDisplayData: Record<ChatScope, ChatScopeDisplayData> = 
     joinedStringID: 'ChatScopeJoinedWarband',
     leftStringID: 'ChatScopeLeftWarband',
     color: '#ff6000',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Whisper]: {
     nameStringID: 'ChatScopeNameWhisper',
     descriptionStringID: 'ChatScopeDescriptionWhisper',
     missingStringID: 'ChatScopeMissingWhisper',
     color: '#46bff1',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   },
   [ChatScopes.Zone]: {
     nameStringID: 'ChatScopeNameZone',
     descriptionStringID: 'ChatScopeDescriptionZone',
     missingStringID: 'ChatScopeMissingZone',
     color: '#00c59a',
-    selectionType: SelectionType.Visible
+    selectionType: SelectionType.Visible,
+    showFaction: false
   }
 } as const;
 
@@ -160,6 +183,7 @@ export const selectors: Map<string, ChatScope> = new Map([
   ['p', ChatScopes.Party],
   ['party', ChatScopes.Party],
   ['r', ChatScopes.Whisper],
+  ['realm', ChatScopes.Faction],
   ['t', ChatScopes.Trade],
   ['trade', ChatScopes.Trade],
   ['w', ChatScopes.Whisper], // requires name

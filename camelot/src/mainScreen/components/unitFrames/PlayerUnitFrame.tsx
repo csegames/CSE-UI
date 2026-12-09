@@ -16,15 +16,15 @@ import {
 import { Faction } from '@csegames/library/dist/camelotunchained/webAPI/definitions';
 import ContextMenuSource from '../ContextMenuSource';
 import { ContextMenuItem, ContextMenuParams } from '../../redux/contextMenuSlice';
-import {
-  getStringTableValue,
-  getTokenizedStringTableValue,
-  StringIDGeneralComma
-} from '../../helpers/stringTableHelpers';
-import { printWithSeparator } from '@csegames/library/dist/_baseGame/utils/numberUtils';
+import { getStringTableValue } from '../../helpers/stringTableHelpers';
 import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManifest';
 import { FactionData, getFactionData } from '../../gameData/factionData';
-import { getIsEntityNPC, getLockedResourceRatio, getShieldRatio } from '../../helpers/characterHelpers';
+import {
+  getIsEntityNPC,
+  getLockedResourceRatio,
+  getShieldRatio,
+  getUnitFrameResourceText
+} from '../../helpers/characterHelpers';
 import { getNPCTierIconImage } from '../../helpers/npcTierHelpers';
 import { isClassLevelNumberShown, UnitFrameGemState, UnitFrameChrome } from './UnitFrameChrome';
 import { UnitFrameChromeFront } from './UnitFrameChromeFront';
@@ -47,7 +47,12 @@ import Panic from '../../../images/unit-frames/unit-frame-panic.png';
 import JudgementPipFull from '../../../images/unit-frames/unit-frame-judgement-pip-full.png';
 import DeterminationPipFull from '../../../images/unit-frames/unit-frame-determination-pip-full.png';
 import { GameDefsState } from '../../redux/gameDefsSlice';
-import { ClassIconSize, getClassIconSize, getUnitFrameTransparentClassIconImage } from '../../helpers/classIconHelpers';
+import {
+  ClassIconSize,
+  getClassIconSize,
+  getUnitFrameTransparentClassIconImage,
+  hasUnitFrameIconArt
+} from '../../helpers/classIconHelpers';
 import { NameplateDecorFlags } from '@csegames/library/dist/camelotunchained/game/types/HUDTypes';
 
 // CSS classes
@@ -90,7 +95,7 @@ const StringIDUnitFrameClassLevelMax = 'UnitFrameClassLevelMax';
 const StringIDUnitFrameGemDead = 'UnitFrameGemDead';
 const StringIDUnitFrameGemPanicked = 'UnitFrameGemPanicked';
 const StringIDUnitFrameGemVeil = 'UnitFrameGemVeil';
-const StringIDUnitFrameResourceHealth = 'UnitFrameResourceHealth';
+export const StringIDUnitFrameResourceHealth = 'UnitFrameResourceHealth';
 const StringIDUnitFrameResourceMana = 'UnitFrameResourceMana';
 const StringIDUnitFrameResourceFocus = 'UnitFrameResourceFocus';
 const StringIDUnitFrameResourceCourage = 'UnitFrameResourceCourage';
@@ -99,8 +104,6 @@ const StringIDUnitFrameResourceDetermination = 'UnitFrameResourceDetermination';
 const StringIDUnitFrameOffline = 'UnitFrameOffline';
 const StringIDUnitFramePartyLeader = 'UnitFramePartyLeader';
 const StringIDUnitFrameWarbandDeputy = 'UnitFrameWarbandDeputy';
-
-const MISSING_ASSET_IMAGE = '/images/MissingAsset.png';
 
 // Tags
 const TagPanicked = 'Granted.State.Panicked';
@@ -410,11 +413,7 @@ class PlayerUnitFrame extends React.PureComponent<Props> {
   }
 
   private getResourceText(stringID: string, resource: EntityResource): string {
-    const separator = getStringTableValue(StringIDGeneralComma, this.props.stringTable);
-    return getTokenizedStringTableValue(stringID, this.props.stringTable, {
-      CURRENT: printWithSeparator(Math.floor(resource.current), separator),
-      MAX: printWithSeparator(Math.floor(resource.max), separator)
-    });
+    return getUnitFrameResourceText(stringID, resource, this.props.stringTable);
   }
 
   private getOutOfZoneContent(name: string, factionData: FactionData): JSX.Element {
@@ -528,10 +527,8 @@ class PlayerUnitFrame extends React.PureComponent<Props> {
     return !getIsEntityNPC(this.props.entity) && !!this.props.classID && !!classDef?.unitFrameIconImage;
   }
 
-  // NPC classes without art point at the missing-asset image, and keep the realm icon instead.
   private hasNPCClassIcon(): boolean {
-    const icon = this.props.defs.classesByNumericID[this.props.classID]?.unitFrameIconImage;
-    return !!icon && icon !== MISSING_ASSET_IMAGE;
+    return hasUnitFrameIconArt(this.props.defs.classesByNumericID[this.props.classID]);
   }
 }
 

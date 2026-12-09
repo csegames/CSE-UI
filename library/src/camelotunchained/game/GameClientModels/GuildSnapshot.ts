@@ -27,3 +27,10 @@ export interface GuildSnapshot {
   members: GuildMember[];
   ranks: GuildRank[];
 }
+
+export function canSendInvites(snapshot: GuildSnapshot, accountID: string): boolean {
+  const member = snapshot?.members.find((m) => m.accountID === accountID);
+  if (!member) return false;
+  const rank = snapshot.ranks[member.rank];
+  return rank && (rank.permissions & GroupPermission.Invite) === GroupPermission.Invite;
+}

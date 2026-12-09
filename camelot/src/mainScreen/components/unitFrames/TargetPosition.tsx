@@ -19,6 +19,7 @@ import { Faction } from '@csegames/library/dist/camelotunchained/webAPI/definiti
 import { FactionDef } from '../../dataSources/manifest/factionManifest';
 import { getFactionData } from '../../gameData/factionData';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
+import { UNIT_FRAME_CORNER_SIZE } from './UnitFrameBar';
 
 // CSS classes
 const Root = 'HUD-UnitFramePosition-Root';
@@ -27,8 +28,6 @@ const DirectionalIndicator = 'HUD-UnitFramePosition-DirectionalIndicator';
 const DirectionalIndicatorRadius = 'HUD-UnitFramePosition-DirectionalIndicatorRadius';
 const DirectionalIndicatorRadiusInner = 'HUD-UnitFramePosition-DirectionalIndicatorRadiusInner';
 const DistanceText = 'HUD-UnitFramePosition-DistanceText';
-
-const DISTANCE_CORNER_SIZE = '0.7vmin';
 
 interface ReactProps {
   isFriendly: boolean;
@@ -76,7 +75,7 @@ class ATargetPosition extends React.Component<Props, State> {
         <FactionBorder
           className={Distance}
           type={BorderType.Secondary}
-          cornerSize={DISTANCE_CORNER_SIZE}
+          cornerSize={UNIT_FRAME_CORNER_SIZE}
           background={BorderBackground.Black}
           factionIDOverride={faction.id}
         >
