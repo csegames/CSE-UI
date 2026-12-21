@@ -20,6 +20,7 @@ export enum EntityResourceIDs {
   Panic = 'Panic',
   RepairPoints = 'RepairPoints',
   Shield = 'Shield',
+  SiegeAmmo = 'SiegeAmmo',
   Stamina = 'Stamina',
   ProspectingFragility = 'Prospecting_Fragility',
   ProspectingExcavation = 'Prospecting_Excavation',

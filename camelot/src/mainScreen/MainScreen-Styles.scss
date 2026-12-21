@@ -1445,38 +1445,6 @@ $ShieldMarkerOutlineColor: #032a30;
   }
 }
 
-.HUD-PlayerUnitFrame-ResourcePip {
-  position: relative;
-  margin-left: -0.4vmin;
-  width: 2.2vmin;
-  height: 2.2vmin;
-}
-
-.HUD-PlayerUnitFrame-ResourcePipContent {
-  position: absolute;
-  top: 8%;
-  left: 8%;
-  width: 87%;
-  height: 87%;
-  overflow: hidden;
-}
-
-.HUD-PlayerUnitFrame-ResourcePipFill {
-  @extend .absoluteFill;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.3s;
-
-  &.full {
-    opacity: 1;
-  }
-}
-
-.HUD-PlayerUnitFrame-ResourcePipBackground {
-  @extend .absoluteFill;
-  object-fit: cover;
-}
-
 %unit-frame-bar-name {
   @extend .absoluteFill;
   display: flex;
@@ -1707,6 +1675,38 @@ $ShieldMarkerOutlineColor: #032a30;
 // Positioned so the fills paint above FactionBorder's absolutely positioned background.
 .HUD-UnitFrameBar-Content {
   @extend .absoluteFill;
+}
+
+.HUD-UnitFramePip-Root {
+  position: relative;
+  margin-left: -0.4vmin;
+  width: 2.2vmin;
+  height: 2.2vmin;
+}
+
+.HUD-UnitFramePip-Content {
+  position: absolute;
+  top: 8%;
+  left: 8%;
+  width: 87%;
+  height: 87%;
+  overflow: hidden;
+}
+
+.HUD-UnitFramePip-Fill {
+  @extend .absoluteFill;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.3s;
+
+  &.full {
+    opacity: 1;
+  }
+}
+
+.HUD-UnitFramePip-Background {
+  @extend .absoluteFill;
+  object-fit: cover;
 }
 
 .HUD-UnitFramePosition-Root {
@@ -2054,6 +2054,19 @@ $StatusEffectNeutralColor: white;
 
 .HUD-ItemUnitFrame-FrameRoot:hover .HUD-ItemUnitFrame-HealthText {
   display: block;
+}
+
+// Over the outer end of the health bar.
+.HUD-ItemUnitFrame-AmmoPips {
+  @extend .row;
+  position: absolute;
+  bottom: 3.16vmin;
+  right: 0.6vmin;
+
+  .nameplate-align-right & {
+    right: auto;
+    left: 0.6vmin;
+  }
 }
 
 .HUD-ItemUnitFrame-Position {
@@ -3100,34 +3113,6 @@ $StatusEffectNeutralColor: white;
   filter: inherit;
 }
 
-.HUD-FactionBorder-CornerButtonsContainer {
-  position: absolute;
-  top: -1vmin;
-  right: -1vmin;
-  display: flex;
-  flex-direction: row;
-
-  &.small {
-    top: -0.4vmin;
-    right: -0.4vmin;
-
-    &.decorative {
-      top: -0.7vmin;
-      right: -0.7vmin;
-    }
-  }
-
-  &.fancy {
-    top: -4.2vmin;
-    right: -1.7vmin;
-
-    &.Arthurian {
-      top: -5.2vmin;
-      right: -2.7vmin;
-    }
-  }
-}
-
 .HUD-FactionBorder-DecorativeBorderRoot {
   position: absolute;
   display: flex;
@@ -3160,6 +3145,31 @@ $StatusEffectNeutralColor: white;
 .HUD-FactionBorder-DecorativeCorner {
   position: absolute;
   pointer-events: none;
+}
+
+.HUD-FactionBorder-SlotButtonArea {
+  position: absolute;
+  pointer-events: none;
+}
+
+// The hit area stays full size so the shrinking image doesn't flicker hover at its edges.
+.HUD-FactionBorder-SlotButton {
+  @extend .blankMouseTarget;
+  position: absolute;
+  cursor: pointer;
+
+  &:hover .HUD-FactionBorder-SlotButtonImage {
+    transform: scale(0.9);
+  }
+}
+
+.HUD-FactionBorder-SlotButtonImage {
+  @extend .absoluteFill;
+  transition: transform 0.1s ease-out;
+}
+
+.HUD-FactionBorder-SlotButtonFrame {
+  position: absolute;
 }
 
 .HUD-FactionBorder-FancyHeaderContainer {
@@ -3691,29 +3701,6 @@ $StatusEffectNeutralColor: white;
   font-family: Caudex;
   font-size: 3.25rem;
   color: black;
-}
-
-.HUD-FactionCornerButton-Root {
-  position: relative;
-  width: 4vmin;
-  height: 4vmin;
-  cursor: pointer;
-  pointer-events: all;
-
-  &.small {
-    width: 2.86vmin;
-    height: 2.86vmin;
-  }
-
-  &.disabled {
-    filter: grayscale(100%) brightness(50%);
-    cursor: not-allowed;
-  }
-}
-
-.HUD-FactionCornerButton-Background {
-  @extend .absoluteFill;
-  object-fit: contain;
 }
 
 .HUD-FactionCheckbox-Root {
@@ -4816,6 +4803,23 @@ $AbilityBarDecorHeight: $AbilityBarDecorWidth * 300 / 256;
   color: white;
   -webkit-text-stroke: 0.25rem #000000;
   pointer-events: none;
+}
+
+// The extra left padding absorbs the first pip's overlap.
+.HUD-AbilityButtonAmmoPips-Root {
+  @extend .row;
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 0.15vmin 0.15vmin 0.15vmin 0.39vmin;
+  background-color: rgba(0, 0, 0, 0.9);
+  pointer-events: none;
+
+  .HUD-UnitFramePip-Root {
+    margin-left: -0.24vmin;
+    width: 1.3vmin;
+    height: 1.3vmin;
+  }
 }
 
 .HUD-AbilityButton-KeybindInfo {

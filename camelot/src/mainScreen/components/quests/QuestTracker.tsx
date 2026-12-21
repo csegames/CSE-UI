@@ -24,7 +24,7 @@ import { QuestDef } from '../../dataSources/manifest/questDefManifest';
 import { getItemCountForIngredient } from '../../helpers/itemHelpers';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
 import { CollapsingDrawer } from '../CollapsingDrawer';
-import { getItemCount } from '../../helpers/inventoryHelpers';
+import { getItemCount, getSellableItems } from '../../helpers/inventoryHelpers';
 import ContextMenuSource from '../ContextMenuSource';
 import { ContextMenuItem } from '../../redux/contextMenuSlice';
 import { clientAPI } from '@csegames/library/dist/camelotunchained/MainScreenClientAPI';
@@ -511,7 +511,7 @@ const mapStateToProps = (state: RootState, ownProps: ReactProps): Props => {
     isMinimized: state.quests.isTrackerMinimized,
     quests: state.quests.quests,
     defs: state.gameDefs,
-    inventory: state.inventory.primary
+    inventory: getSellableItems(state.inventory.primary, state.inventory.equipment)
   };
 };
 

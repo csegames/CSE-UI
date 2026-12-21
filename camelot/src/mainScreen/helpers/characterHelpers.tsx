@@ -44,23 +44,27 @@ import {
 import { CharacterKind } from '@csegames/library/dist/camelotunchained/game/types/CharacterKind';
 import { WIDGET_ID_SOCIAL } from '../components/social/Social';
 import { Chat } from '../components/chat/Chat';
-import { showAddFriendFoeModal, StringIDFriendFoeAddFriendToList } from '../components/social/AddFriendFoeDialog';
+import {
+  showAddFriendFoeModal,
+  StringIDFriendFoeAddFoeToList,
+  StringIDFriendFoeAddFriendToList
+} from '../components/social/AddFriendFoeDialog';
 import { store } from '../redux/store';
 
 // String IDs
 const StringIDUnitFrameContextUpgradeParty = 'UnitFrameContextUpgradeParty';
 const StringIDUnitFrameContextLeaveParty = 'UnitFrameContextLeaveParty';
 const StringIDUnitFrameContextLeaveWarband = 'UnitFrameContextLeaveWarband';
-const StringIDUnitFrameContextInviteParty = 'UnitFrameContextInviteParty';
+export const StringIDUnitFrameContextInviteParty = 'UnitFrameContextInviteParty';
 const StringIDUnitFrameContextKickParty = 'UnitFrameContextKickParty';
 const StringIDUnitFrameContextPromoteParty = 'UnitFrameContextPromoteParty';
-const StringIDUnitFrameContextInviteWarband = 'UnitFrameContextInviteWarband';
+export const StringIDUnitFrameContextInviteWarband = 'UnitFrameContextInviteWarband';
 const StringIDUnitFrameContextKickWarband = 'UnitFrameContextKickWarband';
 const StringIDUnitFrameContextPromoteWarbandLeader = 'UnitFrameContextPromoteWarbandLeader';
 const StringIDUnitFrameContextPromoteWarbandDeputy = 'UnitFrameContextPromoteWarbandDeputy';
 const StringIDUnitFrameContextDemoteWarbandDeputy = 'UnitFrameContextDemoteWarbandDeputy';
 const StringIDUnitFrameContextInvitePlayersByName = 'UnitFrameContextInvitePlayersByName';
-const StringIDUnitFrameContextInviteGuild = 'UnitFrameContextInviteGuild';
+export const StringIDUnitFrameContextInviteGuild = 'UnitFrameContextInviteGuild';
 const StringIDUnitFrameContextKickGuild = 'UnitFrameContextKickGuild';
 const StringIDUnitFrameContextLeaveGuild = 'UnitFrameContextLeaveGuild';
 const StringIDUnitFrameContextOpenTrade = 'UnitFrameContextOpenTrade';
@@ -253,7 +257,7 @@ function getOtherUnitFrameContextMenuItems(
   const targetIsInGuild = (targetGuildID?.length ?? 0) > 0;
   const inSameGuild = targetIsInGuild && targetGuildID === selfGuildID;
 
-  const canInvite = !selfInParty || party.canInvite || selfIsLeader || selfIsDeputy;
+  const canInvite = getCanSendPartyInvites(selfCharacterID, party, warband);
   const canKick = party.canKick || selfIsLeader || selfIsDeputy;
   const canPromote = party.canPromote || selfIsLeader;
   const canDemote = selfIsLeader && selfInWarband;
@@ -436,6 +440,17 @@ function getOtherUnitFrameContextMenuItems(
     menuItems.push(...guildItems);
   }
 
+  menuItems.push(CONTEXT_MENU_SEPARATOR);
+  menuItems.push({
+    title: getStringTableValue(StringIDFriendFoeAddFoeToList, stringTable),
+    onClick: (dispatch) => {
+      showAddFriendFoeModal(dispatch, stringTable, {
+        isFoe: true,
+        initialName: store.getState().entities.entities[targetEntityID]?.name
+      });
+    }
+  });
+
   return menuItems;
 }
 
@@ -476,6 +491,23 @@ export function getIsCharacterDeputy(characterID: string, party: PartyState, war
   }
 
   return false;
+}
+
+export function getIsCharacterInGroup(characterID: string, party: PartyState, warband: WarbandSnapshot): boolean {
+  return (
+    party.members.some((member) => member.characterID === characterID) ||
+    warband.subgroups.some((subgroup) => subgroup.members.some((member) => member.characterID === characterID))
+  );
+}
+
+export function getCanSendPartyInvites(characterID: string, party: PartyState, warband: WarbandSnapshot): boolean {
+  const isInParty = (party.groupID?.length ?? 0) > 0;
+  return (
+    !isInParty ||
+    party.canInvite ||
+    getIsCharacterLeader(characterID, party, warband) ||
+    getIsCharacterDeputy(characterID, party, warband)
+  );
 }
 
 export function getDoesAccountHaveGuildPermission(

@@ -22,9 +22,13 @@ import {
   renderAbilityOverlays,
   swapSlotsOnDrop
 } from './AbilityButtonShared';
+import { AbilityButtonAmmoPips } from './AbilityButtonAmmoPips';
 
 // Styles
 const ResourceRim = 'HUD-AbilityButton-ResourceRim';
+
+// Tags
+const TagShowAmmoPips = 'UI.ShowAmmoPips';
 
 // Keyed by the stat the client sends for an ability's resource cost ("Cost." + the resource's display name).
 const ResourceRimClassByCostStat: Record<string, string> = {
@@ -86,7 +90,8 @@ class AAbilityButton extends React.Component<Props> {
         {renderAbilityOverlays(
           this.props.abilityStatus,
           this.props.abilityID,
-          getSlotKeybindText(this.props, this.props.slotIndex)
+          getSlotKeybindText(this.props, this.props.slotIndex),
+          this.props.displayData?.tags.includes(TagShowAmmoPips) && <AbilityButtonAmmoPips />
         )}
       </>
     );

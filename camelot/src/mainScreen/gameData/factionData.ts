@@ -32,10 +32,10 @@ export interface FactionData {
   borderCloseWindowImage: string;
   windowBackgroundImage: string;
   windowCloseImage: string;
-  windowLockImage: string;
-  windowMaximizeImage: string;
-  windowUnlockImage: string;
-  windowWindowedImage: string;
+  windowCloseSlotImage: string;
+  windowSlotFrameImage: string;
+  windowMaximizeSlotImage: string;
+  windowWindowedSlotImage: string;
   compassNeedleImage: string;
   compassIconImage: string;
   compassEndImage: string;
@@ -48,6 +48,7 @@ export interface FactionData {
   miniMapImage: string;
   cornerPrimaryTopLeftImage: string;
   cornerPrimaryTopRightImage: string;
+  cornerPrimaryTopRightEmptyImage: string;
   cornerPrimaryBottomLeftImage: string;
   cornerPrimaryBottomRightImage: string;
   cornerSecondaryTopLeftImage: string;
@@ -63,6 +64,7 @@ export interface FactionData {
   cornerFancyTopLeftHeaderImage: string;
   cornerFancyTopRightImage: string;
   cornerFancyTopRightHeaderImage: string;
+  cornerFancyTopRightHeaderEmptyImage: string;
   cornerFancyBottomLeftImage: string;
   cornerFancyBottomRightImage: string;
   edgeDecorativeTopImage: string;
@@ -168,10 +170,10 @@ export const allFactionData: FactionData[] = [
     borderCloseWindowImage: '/images/MissingAsset.png',
     windowBackgroundImage: '/images/MissingAsset.png',
     windowCloseImage: '/images/MissingAsset.png',
-    windowLockImage: '/images/MissingAsset.png',
-    windowMaximizeImage: '/images/MissingAsset.png',
-    windowUnlockImage: '/images/MissingAsset.png',
-    windowWindowedImage: '/images/MissingAsset.png',
+    windowCloseSlotImage: '/images/MissingAsset.png',
+    windowSlotFrameImage: '/images/MissingAsset.png',
+    windowMaximizeSlotImage: '/images/MissingAsset.png',
+    windowWindowedSlotImage: '/images/MissingAsset.png',
     compassNeedleImage: '/dynamic/factions/assets/compass-needle-factionless.png',
     compassIconImage: '/dynamic/factions/assets/compass-icon-factionless.png',
     compassEndImage: '/images/MissingAsset.png',
@@ -215,6 +217,7 @@ export const allFactionData: FactionData[] = [
     miniMapImage: '/images/MissingAsset.png',
     cornerPrimaryTopLeftImage: '/dynamic/factions/assets/corner-secondary-tl-factionless.png',
     cornerPrimaryTopRightImage: '/dynamic/factions/assets/corner-secondary-tr-factionless.png',
+    cornerPrimaryTopRightEmptyImage: '/dynamic/factions/assets/corner-secondary-tr-factionless.png',
     cornerPrimaryBottomLeftImage: '/dynamic/factions/assets/corner-secondary-bl-factionless.png',
     cornerPrimaryBottomRightImage: '/dynamic/factions/assets/corner-secondary-br-factionless.png',
     cornerSecondaryTopLeftImage: '/dynamic/factions/assets/corner-secondary-tl-factionless.png',
@@ -230,6 +233,7 @@ export const allFactionData: FactionData[] = [
     cornerFancyTopLeftHeaderImage: '/images/MissingAsset.png',
     cornerFancyTopRightImage: '/images/MissingAsset.png',
     cornerFancyTopRightHeaderImage: '/images/MissingAsset.png',
+    cornerFancyTopRightHeaderEmptyImage: '/images/MissingAsset.png',
     cornerFancyBottomLeftImage: '/images/MissingAsset.png',
     cornerFancyBottomRightImage: '/images/MissingAsset.png',
     edgeDecorativeTopImage: '/dynamic/factions/assets/edge-decorative-top-factionless.png',
@@ -327,10 +331,10 @@ export const allFactionData: FactionData[] = [
     borderCloseWindowImage: '/dynamic/factions/assets/border-close-window-tdd.png',
     windowBackgroundImage: '/dynamic/factions/assets/window-background-tdd.jpg',
     windowCloseImage: '/dynamic/factions/assets/window-close-tdd.png',
-    windowLockImage: '/dynamic/factions/assets/window-lock-tdd.png',
-    windowMaximizeImage: '/dynamic/factions/assets/window-maximize-tdd.png',
-    windowUnlockImage: '/dynamic/factions/assets/window-unlock-tdd.png',
-    windowWindowedImage: '/dynamic/factions/assets/window-windowed-tdd.png',
+    windowCloseSlotImage: '/dynamic/factions/assets/window-close-slot-tdd.png',
+    windowSlotFrameImage: '/dynamic/factions/assets/window-slot-frame-tdd.png',
+    windowMaximizeSlotImage: '/dynamic/factions/assets/window-maximize-slot-tdd.png',
+    windowWindowedSlotImage: '/dynamic/factions/assets/window-windowed-slot-tdd.png',
     compassNeedleImage: '/dynamic/factions/assets/compass-needle-tdd.png',
     compassIconImage: '/dynamic/factions/assets/compass-icon-tdd.png',
     compassEndImage: '/dynamic/factions/assets/compass-end-tdd.png',
@@ -374,6 +378,7 @@ export const allFactionData: FactionData[] = [
     miniMapImage: '/dynamic/factions/assets/mini-map-tdd.png',
     cornerPrimaryTopLeftImage: '/dynamic/factions/assets/corner-primary-tl-tdd.png',
     cornerPrimaryTopRightImage: '/dynamic/factions/assets/corner-primary-tr-tdd.png',
+    cornerPrimaryTopRightEmptyImage: '/dynamic/factions/assets/corner-primary-tr-empty-tdd.png',
     cornerPrimaryBottomLeftImage: '/dynamic/factions/assets/corner-primary-bl-tdd.png',
     cornerPrimaryBottomRightImage: '/dynamic/factions/assets/corner-primary-br-tdd.png',
     cornerSecondaryTopLeftImage: '/dynamic/factions/assets/corner-secondary-tl-tdd.png',
@@ -389,6 +394,7 @@ export const allFactionData: FactionData[] = [
     cornerFancyTopLeftHeaderImage: '/dynamic/factions/assets/corner-fancy-tl-header-tdd.png',
     cornerFancyTopRightImage: '/dynamic/factions/assets/corner-fancy-tr-tdd.png',
     cornerFancyTopRightHeaderImage: '/dynamic/factions/assets/corner-fancy-tr-header-tdd.png',
+    cornerFancyTopRightHeaderEmptyImage: '/dynamic/factions/assets/corner-fancy-tr-header-empty-tdd.png',
     cornerFancyBottomLeftImage: '/dynamic/factions/assets/corner-fancy-bl-tdd.png',
     cornerFancyBottomRightImage: '/dynamic/factions/assets/corner-fancy-br-tdd.png',
     edgeDecorativeTopImage: '/dynamic/factions/assets/edge-decorative-top-tdd.png',
@@ -502,10 +508,10 @@ export const allFactionData: FactionData[] = [
     borderCloseWindowImage: '/dynamic/factions/assets/border-close-window-viking.png',
     windowBackgroundImage: '/dynamic/factions/assets/window-background-viking.jpg',
     windowCloseImage: '/dynamic/factions/assets/window-close-viking.png',
-    windowLockImage: '/dynamic/factions/assets/window-lock-viking.png',
-    windowMaximizeImage: '/dynamic/factions/assets/window-maximize-viking.png',
-    windowUnlockImage: '/dynamic/factions/assets/window-unlock-viking.png',
-    windowWindowedImage: '/dynamic/factions/assets/window-windowed-viking.png',
+    windowCloseSlotImage: '/dynamic/factions/assets/window-close-slot-viking.png',
+    windowSlotFrameImage: '/dynamic/factions/assets/window-slot-frame-viking.png',
+    windowMaximizeSlotImage: '/dynamic/factions/assets/window-maximize-slot-viking.png',
+    windowWindowedSlotImage: '/dynamic/factions/assets/window-windowed-slot-viking.png',
     compassNeedleImage: '/dynamic/factions/assets/compass-needle-viking.png',
     compassIconImage: '/dynamic/factions/assets/compass-icon-viking.png',
     compassEndImage: '/dynamic/factions/assets/compass-end-viking.png',
@@ -549,6 +555,7 @@ export const allFactionData: FactionData[] = [
     miniMapImage: '/dynamic/factions/assets/mini-map-viking.png',
     cornerPrimaryTopLeftImage: '/dynamic/factions/assets/corner-primary-tl-viking.png',
     cornerPrimaryTopRightImage: '/dynamic/factions/assets/corner-primary-tr-viking.png',
+    cornerPrimaryTopRightEmptyImage: '/dynamic/factions/assets/corner-primary-tr-empty-viking.png',
     cornerPrimaryBottomLeftImage: '/dynamic/factions/assets/corner-primary-bl-viking.png',
     cornerPrimaryBottomRightImage: '/dynamic/factions/assets/corner-primary-br-viking.png',
     cornerSecondaryTopLeftImage: '/dynamic/factions/assets/corner-secondary-tl-viking.png',
@@ -564,6 +571,7 @@ export const allFactionData: FactionData[] = [
     cornerFancyTopLeftHeaderImage: '/dynamic/factions/assets/corner-fancy-tl-header-viking.png',
     cornerFancyTopRightImage: '/dynamic/factions/assets/corner-fancy-tr-viking.png',
     cornerFancyTopRightHeaderImage: '/dynamic/factions/assets/corner-fancy-tr-header-viking.png',
+    cornerFancyTopRightHeaderEmptyImage: '/dynamic/factions/assets/corner-fancy-tr-header-empty-viking.png',
     cornerFancyBottomLeftImage: '/dynamic/factions/assets/corner-fancy-bl-viking.png',
     cornerFancyBottomRightImage: '/dynamic/factions/assets/corner-fancy-br-viking.png',
     edgeDecorativeTopImage: '/dynamic/factions/assets/edge-decorative-top-viking.png',
@@ -677,10 +685,10 @@ export const allFactionData: FactionData[] = [
     borderCloseWindowImage: '/dynamic/factions/assets/border-close-window-arthurian.png',
     windowBackgroundImage: '/dynamic/factions/assets/window-background-arthurian.jpg',
     windowCloseImage: '/dynamic/factions/assets/window-close-arthurian.png',
-    windowLockImage: '/dynamic/factions/assets/window-lock-arthurian.png',
-    windowMaximizeImage: '/dynamic/factions/assets/window-maximize-arthurian.png',
-    windowUnlockImage: '/dynamic/factions/assets/window-unlock-arthurian.png',
-    windowWindowedImage: '/dynamic/factions/assets/window-windowed-arthurian.png',
+    windowCloseSlotImage: '/dynamic/factions/assets/window-close-slot-arthurian.png',
+    windowSlotFrameImage: '/dynamic/factions/assets/window-slot-frame-arthurian.png',
+    windowMaximizeSlotImage: '/dynamic/factions/assets/window-maximize-slot-arthurian.png',
+    windowWindowedSlotImage: '/dynamic/factions/assets/window-windowed-slot-arthurian.png',
     compassNeedleImage: '/dynamic/factions/assets/compass-needle-arthurian.png',
     compassIconImage: '/dynamic/factions/assets/compass-icon-arthurian.png',
     compassEndImage: '/dynamic/factions/assets/compass-end-arthurian.png',
@@ -724,6 +732,7 @@ export const allFactionData: FactionData[] = [
     miniMapImage: '/dynamic/factions/assets/mini-map-arthurian.png',
     cornerPrimaryTopLeftImage: '/dynamic/factions/assets/corner-primary-tl-arthurian.png',
     cornerPrimaryTopRightImage: '/dynamic/factions/assets/corner-primary-tr-arthurian.png',
+    cornerPrimaryTopRightEmptyImage: '/dynamic/factions/assets/corner-primary-tr-empty-arthurian.png',
     cornerPrimaryBottomLeftImage: '/dynamic/factions/assets/corner-primary-bl-arthurian.png',
     cornerPrimaryBottomRightImage: '/dynamic/factions/assets/corner-primary-br-arthurian.png',
     cornerSecondaryTopLeftImage: '/dynamic/factions/assets/corner-secondary-tl-arthurian.png',
@@ -739,6 +748,7 @@ export const allFactionData: FactionData[] = [
     cornerFancyTopLeftHeaderImage: '/dynamic/factions/assets/corner-fancy-tl-header-arthurian.png',
     cornerFancyTopRightImage: '/dynamic/factions/assets/corner-fancy-tr-arthurian.png',
     cornerFancyTopRightHeaderImage: '/dynamic/factions/assets/corner-fancy-tr-header-arthurian.png',
+    cornerFancyTopRightHeaderEmptyImage: '/dynamic/factions/assets/corner-fancy-tr-header-empty-arthurian.png',
     cornerFancyBottomLeftImage: '/dynamic/factions/assets/corner-fancy-bl-arthurian.png',
     cornerFancyBottomRightImage: '/dynamic/factions/assets/corner-fancy-br-arthurian.png',
     edgeDecorativeTopImage: '/dynamic/factions/assets/edge-decorative-top-arthurian.png',

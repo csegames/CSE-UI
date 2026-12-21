@@ -11,7 +11,6 @@ import { StringTable } from '../../dataSources/manifest/stringTableManifest';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
 import Escapable from '../Escapable';
 import { hideModal } from '../../redux/modalsSlice';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { TextInput } from '../input/TextInput';
 import { FactionButton } from '../FactionButton';
 import { getStringTableValue, StringIDGeneralSubmit } from '../../helpers/stringTableHelpers';
@@ -47,7 +46,6 @@ const ScopeNameLabel = 'HUD-ChatTabEditor-ScopeNameLabel';
 const StringIDChatSelectAll = 'ChatSelectAll';
 const StringIDChatChannelDescription = 'ChatChannelDescription';
 const StringIDChatNameErrorEmpty = 'ChatNameErrorEmpty';
-const StringIDChatNameErrorSystemTab = 'ChatNameErrorSystemTab';
 const StringIDChatNameErrorNameInUse = 'ChatNameErrorNameInUse';
 
 interface ReactProps {
@@ -71,6 +69,7 @@ interface State {
 class AChatTabEditor extends React.Component<Props, State> {
   private leftScopes: ChatScope[];
   private rightScopes: ChatScope[];
+  private readonly initialScopes: ChatScope[];
 
   constructor(props: Props) {
     super(props);
@@ -82,12 +81,13 @@ class AChatTabEditor extends React.Component<Props, State> {
     this.rightScopes = r;
 
     const tab = clientAPI.getChatTabs().find((t) => t.name === props.tabName);
+    this.initialScopes = tab?.scopes?.slice() ?? [];
 
     this.state = {
       isNewTab: !this.props.tabName,
       isSystemTab,
       nameText: isSystemTab ? getStringTableValue(props.tabName, this.props.stringTable) : props.tabName,
-      selectedScopes: tab?.scopes?.slice() ?? [],
+      selectedScopes: this.initialScopes.slice(),
       hoveredScope: null
     };
   }
@@ -100,7 +100,7 @@ class AChatTabEditor extends React.Component<Props, State> {
         className={Root}
         type={BorderType.Decorative}
         background={BorderBackground.Leather}
-        cornerButtons={[<FactionCornerButton type={CornerButtonType.Close} onClick={this.closeSelf.bind(this)} />]}
+        onClose={this.closeSelf.bind(this)}
       >
         <Escapable escapeID={'ChatTabEditor'} onEscape={this.closeSelf.bind(this)} />
         <div className={ContentRoot}>
@@ -117,8 +117,8 @@ class AChatTabEditor extends React.Component<Props, State> {
             <FactionButton
               className={NameInputButton}
               widthOverrideVmin={10.8}
-              onClick={this.onRenameClicked.bind(this)}
-              disabled={this.state.isSystemTab || nameErrorMessage.length > 0}
+              onClick={this.onSubmitClicked.bind(this)}
+              disabled={!this.hasChanges() || nameErrorMessage.length > 0}
               disabledTooltip={nameErrorMessage}
             >
               {getStringTableValue(StringIDGeneralSubmit, this.props.stringTable)}
@@ -140,7 +140,7 @@ class AChatTabEditor extends React.Component<Props, State> {
   private getNameErrorMessage(): string {
     // System tabs cannot be renamed.
     if (this.state.isSystemTab) {
-      return getStringTableValue(StringIDChatNameErrorSystemTab, this.props.stringTable);
+      return '';
     }
 
     // Name must not be empty.
@@ -164,6 +164,15 @@ class AChatTabEditor extends React.Component<Props, State> {
     return '';
   }
 
+  private hasChanges(): boolean {
+    const { isSystemTab, nameText, selectedScopes } = this.state;
+    const isRenamed = !isSystemTab && nameText.trim() !== this.props.tabName;
+    const areScopesChanged =
+      selectedScopes.length !== this.initialScopes.length ||
+      selectedScopes.some((scope) => !this.initialScopes.includes(scope));
+    return isRenamed || areScopesChanged;
+  }
+
   private renderScopeDescription(): React.ReactNode {
     let color: string = '#88888888';
     let description: string = '';
@@ -182,7 +191,7 @@ class AChatTabEditor extends React.Component<Props, State> {
   }
 
   private renderSelectAllCheckbox(): React.ReactNode {
-    const { isSystemTab, isNewTab } = this.state;
+    const { isSystemTab } = this.state;
     const options = isSystemTab ? optionalSystemScopes : optionalScopes;
     const isChecked = options.every((scope) => this.state.selectedScopes.includes(scope));
     return (
@@ -195,7 +204,6 @@ class AChatTabEditor extends React.Component<Props, State> {
               ? (isSystemTab ? allSystemScopes : allScopes).slice()
               : (isSystemTab ? requiredSystemScopes : requiredScopes).slice();
             this.setState({ selectedScopes });
-            if (!isNewTab) clientAPI.updateChatTab({ name: this.props.tabName, scopes: selectedScopes });
           }}
         />
         <div className={ScopeNameLabel}>{getStringTableValue(StringIDChatSelectAll, this.props.stringTable)}</div>
@@ -248,9 +256,6 @@ class AChatTabEditor extends React.Component<Props, State> {
               selectedScopes = selectedScopes.filter((s) => s !== scope);
             }
             this.setState({ selectedScopes });
-
-            if (!this.state.isNewTab) clientAPI.updateChatTab({ name: this.props.tabName, scopes: selectedScopes });
-
             clientAPI.playGameSound(SoundEvents.PLAY_UI_CHAT_CHECKBOX);
           }}
         />
@@ -261,9 +266,10 @@ class AChatTabEditor extends React.Component<Props, State> {
     );
   }
 
-  private onRenameClicked(): void {
-    const { nameText, selectedScopes, isNewTab } = this.state;
-    const name = nameText.trim();
+  private onSubmitClicked(): void {
+    const { nameText, selectedScopes, isNewTab, isSystemTab } = this.state;
+    // System tabs show a translated name, but are saved under their ID.
+    const name = isSystemTab ? this.props.tabName : nameText.trim();
     const renamedFrom = !isNewTab && name !== this.props.tabName ? this.props.tabName : undefined;
     clientAPI.updateChatTab(
       {
@@ -272,8 +278,6 @@ class AChatTabEditor extends React.Component<Props, State> {
       },
       renamedFrom
     );
-
-    // After name changes are submitted (or a new tab is created), we close the ChatTabEditor.
     this.closeSelf();
     clientAPI.playGameSound(SoundEvents.PLAY_UI_CHAT_SUBMIT);
   }

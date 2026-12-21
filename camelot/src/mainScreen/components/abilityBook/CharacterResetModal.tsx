@@ -10,7 +10,6 @@ import { AddDispatch, RootState } from '../../redux/store';
 import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManifest';
 import { GameDefsState } from '../../redux/gameDefsSlice';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import Escapable from '../Escapable';
 import { hideModal, showModal } from '../../redux/modalsSlice';
 import {
@@ -155,9 +154,7 @@ class ACharacterResetModal extends React.Component<Props, State> {
         className={Root}
         type={BorderType.FancyHeader}
         background={BorderBackground.Leather}
-        cornerButtons={[
-          <FactionCornerButton type={CornerButtonType.Close} onClick={this.closeSelf.bind(this)} small />
-        ]}
+        onClose={this.closeSelf.bind(this)}
         titleText={getStringTableValue(StringIDCharacterResetModalTitle, this.props.stringTable)}
       >
         <Escapable escapeID={`CharacterResetModal`} onEscape={this.closeSelf.bind(this)} />

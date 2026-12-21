@@ -298,6 +298,10 @@ export function getAllMapNames(uiFactionID: string, stringTable: Record<string, 
   return allMapNamesCache.names;
 }
 
+export function getZoneDisplayName(zone: ZoneInfo, stringTable: Record<string, StringTableEntryDef>): string {
+  return getStringTableValue(allMapDetails[zone.Name.toLowerCase()]?.nameStringID ?? zone.Name, stringTable);
+}
+
 export function getMapDetails(zone: ZoneInfo): MapDetails {
   if (allMapDetails[zone.Name]) {
     return allMapDetails[zone.Name];

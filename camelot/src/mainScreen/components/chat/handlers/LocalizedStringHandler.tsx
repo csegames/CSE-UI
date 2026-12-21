@@ -9,7 +9,6 @@ export class LocalizedStringHandler implements EmbedHandler<React.ReactChild> {
   public readonly name = 'loc-string';
 
   render(embed: EmbedRecord): React.ReactChild | null {
-    console.log(embed);
     const slug = embed.data['id'];
     return slug ? getStringTableValue(slug, store.getState().stringTable.stringTable) : null;
   }

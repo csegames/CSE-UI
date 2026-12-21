@@ -65,11 +65,9 @@ export class EmoteHandler implements EmbedHandler<React.ReactChild> {
   // for 'love' and 'shield' icons
 
   render(embed: EmbedRecord): React.ReactChild | null {
-    console.log(embed);
     const emote = embed.data['name'];
     if (!isString(emote)) return null;
     const url = emoteImages[emote];
-    console.log(emote, url);
     return url ? <img className={ChatEmoteImage} src={url} /> : getEmoteCode(emote);
   }
 }

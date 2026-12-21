@@ -8,8 +8,16 @@ import { getStringTableValue, StringIDGeneralUnnamed } from '../../../helpers/st
 import { RootState, store } from '../../../redux/store';
 import { CONTEXT_MENU_SEPARATOR, ContextMenuItem, showContextMenu } from '../../../redux/contextMenuSlice';
 import { callCreateInvitation } from '../../../helpers/rest/warbandsRestCalls';
-import { canSendInvites } from '@csegames/library/dist/camelotunchained/game/GameClientModels/GuildSnapshot';
+import { GroupPermission } from '@csegames/library/dist/_baseGame/types/GroupPermission';
 import { callCreateGuildInvitation } from '../../../helpers/rest/guildsRestCalls';
+import {
+  getCanSendPartyInvites,
+  getDoesAccountHaveGuildPermission,
+  getIsCharacterInGroup,
+  StringIDUnitFrameContextInviteGuild,
+  StringIDUnitFrameContextInviteParty,
+  StringIDUnitFrameContextInviteWarband
+} from '../../../helpers/characterHelpers';
 import {
   showAddFriendFoeModal,
   StringIDFriendFoeAddFoeToList,
@@ -30,10 +38,6 @@ const factionIcon: Record<Faction, string | null> = {
   [Faction.TDD]: emote_shield_tdd,
   [Faction.Viking]: emote_shield_vik
 };
-
-// Reuse the unit-frame string IDs so the chat menu labels match the portrait menu.
-const StringIDChatInviteParty = 'UnitFrameContextInviteParty';
-const StringIDChatInviteGuild = 'UnitFrameContextInviteGuild';
 
 export class ChatLineMessage extends ChatLine {
   constructor(
@@ -82,7 +86,7 @@ export class ChatLineMessage extends ChatLine {
   }
 
   public isFromAccounts(accountIDs: string[]): boolean {
-    return accountIDs.indexOf(this.message.accountID) >= 0;
+    return accountIDs.includes(this.message.accountID);
   }
 
   private handleNameMouseDown(e: React.MouseEvent): void {
@@ -131,20 +135,25 @@ export class ChatLineMessage extends ChatLine {
 
     if (canFactionsInteract) {
       if (
-        !state.party ||
-        (state.party.canInvite && state.party.members.every((m) => m.characterID !== this.message.senderID))
+        getCanSendPartyInvites(self.characterID, state.party, state.warband) &&
+        !getIsCharacterInGroup(this.message.senderID, state.party, state.warband)
       ) {
         items.push({
-          title: getStringTableValue(StringIDChatInviteParty, stringTable),
+          title: getStringTableValue(
+            (state.warband.groupID?.length ?? 0) > 0
+              ? StringIDUnitFrameContextInviteWarband
+              : StringIDUnitFrameContextInviteParty,
+            stringTable
+          ),
           onClick: (dispatch) => dispatch(callCreateInvitation(this.message.senderID))
         });
       }
       if (
-        canSendInvites(state.guild, self.accountID) &&
+        getDoesAccountHaveGuildPermission(self.accountID, state.guild, GroupPermission.Invite) &&
         state.guild.members.every((m) => m.accountID !== this.message.accountID)
       ) {
         items.push({
-          title: getStringTableValue(StringIDChatInviteGuild, stringTable),
+          title: getStringTableValue(StringIDUnitFrameContextInviteGuild, stringTable),
           onClick: (dispatch) => dispatch(callCreateGuildInvitation(this.message.accountID))
         });
       }

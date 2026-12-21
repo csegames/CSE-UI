@@ -17,7 +17,6 @@ import { Item, ItemLocationType } from '@csegames/library/dist/camelotunchained/
 import { ItemDef } from '../../dataSources/manifest/itemManifest';
 import { FactionBorder, BorderType, BorderBackground } from '../FactionBorder';
 import { InventorySearchBar } from './InventorySearchBar';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { FactionStorageGrid } from './FactionStorageGrid';
 import { BaseHUDWidgetDraggableHandle } from '../BaseHUDWidgetDraggableHandle';
 import { MoneyDisplay } from '../../../shared/components/MoneyDisplay';
@@ -87,14 +86,7 @@ class AInventory extends React.Component<Props, State> {
         type={BorderType.FancyHeader}
         background={BorderBackground.Leather}
         titleText={getStringTableValue(StringIDInventoryTitle, this.props.stringTable)}
-        cornerButtons={[
-          <FactionCornerButton
-            type={CornerButtonType.Close}
-            onClick={() => {
-              this.closeSelf();
-            }}
-          />
-        ]}
+        onClose={this.closeSelf.bind(this)}
       >
         {!this.props.isDragCopy && <Escapable escapeID={WIDGET_ID_INVENTORY} onEscape={this.closeSelf.bind(this)} />}
         <div className={RootContent}>

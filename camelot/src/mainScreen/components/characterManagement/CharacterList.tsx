@@ -25,7 +25,6 @@ import { FactionDivider } from '../FactionDivider';
 import { BorderBackground } from '../FactionBorder';
 import { ClassDef } from '../../dataSources/manifest/classManifest';
 import { RaceDef } from '../../dataSources/manifest/raceManifest';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { setUIFactionID } from '../../redux/hudSlice';
 import { TextInput, TextInputType } from '../input/TextInput';
 import { CharactersAPI, Faction } from '@csegames/library/dist/camelotunchained/webAPI/definitions';
@@ -119,14 +118,7 @@ class ACharacterList extends React.Component<Props> {
         className={Cell}
         isSelected={isSelected}
         background={BorderBackground.PatternLarge}
-        cornerButtons={[
-          <FactionCornerButton
-            small
-            factionIDOverride={character.factionID!}
-            type={CornerButtonType.Close}
-            onClick={this.onDeleteCharacterClicked.bind(this, character)}
-          />
-        ]}
+        onClose={isSelected ? this.onDeleteCharacterClicked.bind(this, character) : undefined}
         onSelected={() => {
           clientAPI.playGameSound(SoundEvents.PLAY_UI_MENU_CHARACTERSELECT_CHANGE);
           if (!isSelected) {

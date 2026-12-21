@@ -28,7 +28,7 @@ import { ResourceNodeUnitFrame } from './ResourceNodeUnitFrame';
 import { ItemUnitFrame } from './ItemUnitFrame';
 import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManifest';
 import GateIconURL from '../../../images/resource-unit-frames/Resource-unit-frame-icon-gate.png';
-import SiegeIconURL from '../../../images/resource-unit-frames/Siege-unit-frame-icon.png';
+import { getSiegeEngineIconURL } from '../../helpers/siegeEngineHelpers';
 import StatusEffects from './StatusEffects';
 import { TargetPosition } from './TargetPosition';
 import { WarbandSnapshot } from '@csegames/library/dist/camelotunchained/game/GameClientModels/WarbandSnapshot';
@@ -112,7 +112,7 @@ class ATargetUnitFrame extends React.Component<Props> {
             entity={target}
             isFriendly={this.props.isFriendly}
             nameplateDecor={this.props.nameplateDecor}
-            iconURL={isSiege ? SiegeIconURL : GateIconURL}
+            iconURL={isSiege ? getSiegeEngineIconURL(target.tags, this.props.tagAffixIDByStringID) : GateIconURL}
           />
         ) : isResourceNode ? (
           <ResourceNodeUnitFrame

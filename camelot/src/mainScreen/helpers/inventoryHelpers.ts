@@ -1,6 +1,6 @@
 import Fuse from 'fuse.js/dist/fuse';
 import { ItemDef } from '../dataSources/manifest/itemManifest';
-import { Item } from '@csegames/library/dist/camelotunchained/game/types/Items';
+import { Item, ItemLocationType } from '@csegames/library/dist/camelotunchained/game/types/Items';
 
 export const getInventoryUnpaddedGridItems = (
   unfilteredItems: Item[],
@@ -57,4 +57,11 @@ export function getItemCount(itemDefID: number, items: Item[]): number {
     }
     return count;
   }, 0);
+}
+
+// Bag contents live in the equipment bucket with location.type === InContainer.
+// Nested bags must be empty (server rule), so this captures all bag items;
+// equipped items themselves are excluded so worn gear never counts as "owned stock".
+export function getSellableItems(inventory: Item[], equipment: Item[]): Item[] {
+  return [...inventory, ...equipment.filter((i) => i.location.type === ItemLocationType.InContainer)];
 }

@@ -26,12 +26,12 @@ import { ItemStatID } from '../items/itemData';
 import { StatDef } from '../../dataSources/manifest/statManifest';
 import { getFactionData } from '../../gameData/factionData';
 import { FactionScrollArea } from '../FactionScrollArea';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { hideModal } from '../../redux/modalsSlice';
 import { clientAPI } from '@csegames/library/dist/camelotunchained/MainScreenClientAPI';
 import { SoundEvents } from '@csegames/library/dist/camelotunchained/game/types/SoundEvents';
 import { FactionNumberSelector } from '../FactionNumberSelector';
 import { FactionButton } from '../FactionButton';
+import { getSellableItems } from '../../helpers/inventoryHelpers';
 
 const Root = 'HUD-ReagentSelectionModal-Root';
 const Tabs = 'HUD-ReagentSelectionModal-Tabs';
@@ -120,13 +120,9 @@ class AReagentSelectionModal extends React.Component<Props, State> {
         />
         <FactionBorder
           className={TabRoot}
-          type={BorderType.Secondary}
+          type={BorderType.Primary}
           background={BorderBackground.PatternLarge}
-          cornerSize={'5vmin'}
-          borderSize={'0.4vmin'}
-          cornerButtons={[
-            <FactionCornerButton type={CornerButtonType.Close} onClick={() => this.props.dispatch(hideModal())} />
-          ]}
+          onClose={() => this.props.dispatch(hideModal())}
         >
           {matchingItems.length > 0 ? (
             <>
@@ -362,7 +358,7 @@ class AReagentSelectionModal extends React.Component<Props, State> {
 }
 
 const mapStateToProps = (state: RootState, ownProps: ReactProps): ReactProps & InjectedProps => {
-  const { primary: inventoryItems, accountBank } = state.inventory;
+  const { primary, accountBank, equipment } = state.inventory;
   const { itemsByNumericID, itemsByStringID, stats: statsByStringID } = state.gameDefs;
   return {
     ...ownProps,
@@ -371,7 +367,7 @@ const mapStateToProps = (state: RootState, ownProps: ReactProps): ReactProps & I
     itemsByStringID,
     uiFactionID: state.hud.uiFactionID,
     accountBank,
-    inventoryItems,
+    inventoryItems: getSellableItems(primary, equipment),
     statsByStringID
   };
 };

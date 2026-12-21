@@ -18,7 +18,6 @@ import { MailInbox } from './MailInbox';
 import { MailMessageView } from './MailMessageView';
 import { MailOutbox } from './MailOutbox';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { BaseHUDWidgetDraggableHandle } from '../BaseHUDWidgetDraggableHandle';
 import { MailMessage } from '@csegames/library/dist/camelotunchained/game/GameClientModels/MailSnapshot';
 
@@ -93,14 +92,7 @@ class AMail extends React.Component<Props & DispatchProp, State> {
           type={BorderType.FancyHeader}
           background={BorderBackground.Leather}
           titleText={getStringTableValue(StringIDMailTitle, this.props.stringTable)}
-          cornerButtons={[
-            <FactionCornerButton
-              type={CornerButtonType.Close}
-              onClick={() => {
-                this.closeSelf();
-              }}
-            />
-          ]}
+          onClose={this.closeSelf.bind(this)}
         >
           {this.renderPageContent()}
         </FactionBorder>

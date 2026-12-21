@@ -92,7 +92,6 @@ import { onToggleUIEditMode } from '../helpers/hudEditModeHelpers';
 import { FlatButton } from './FlatButton';
 import { SimpleRect } from '../redux/dragAndDropSlice';
 import { BorderBackground, BorderType, FactionBorder } from './FactionBorder';
-import { CornerButtonType, FactionCornerButton } from './FactionCornerButton';
 import { FactionData, getFactionData } from '../gameData/factionData';
 import { FactionScrollArea } from './FactionScrollArea';
 
@@ -476,9 +475,7 @@ class AHUDEditor extends React.Component<Props, State> {
         className={Contents}
         type={BorderType.Primary}
         background={BorderBackground.Leather}
-        cornerButtons={[
-          <FactionCornerButton type={CornerButtonType.Close} small onClick={this.onCloseClick.bind(this)} />
-        ]}
+        onClose={this.onCloseClick.bind(this)}
       >
         <DraggableHandle
           className={Header}

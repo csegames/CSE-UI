@@ -15,7 +15,6 @@ import { BaseHUDWidgetDraggableHandle } from '../BaseHUDWidgetDraggableHandle';
 import { requestAddImagesToCache } from '../../dataSources/imageCacheService';
 import { getFactionData } from '../../gameData/factionData';
 import { BorderBackground, FactionBorder, BorderType } from '../FactionBorder';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { FactionButton } from '../FactionButton';
 import { FactionBorderSelectable } from '../FactionBorderSelectable';
 
@@ -90,11 +89,7 @@ class AMenu extends React.Component<Props, State> {
             type={BorderType.Decorative}
             background={BorderBackground.PatternLarge}
             titleText={this.props.title}
-            cornerButtons={
-              this.props.hideCloseButton
-                ? undefined
-                : [<FactionCornerButton type={CornerButtonType.Close} onClick={this.props.closeSelf?.bind(this)} />]
-            }
+            onClose={this.props.hideCloseButton ? undefined : this.props.closeSelf?.bind(this)}
           >
             {this.props.header}
             {this.props.header && (

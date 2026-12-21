@@ -35,8 +35,7 @@ import Escapable from './Escapable';
 import { WorldMapController } from './WorldMapController';
 import { handleHUDWidgetResizeEvent, toggleMaximizeWidget } from './BaseHUDWidget';
 import { WorldMapIcons } from './WorldMapIcons';
-import { BorderBackground, FactionBorder, BorderType } from './FactionBorder';
-import { CornerButtonType, FactionCornerButton } from './FactionCornerButton';
+import { BorderBackground, FactionBorder, BorderType, SlotButtonType } from './FactionBorder';
 import {
   allMapDetails,
   allMapRegions,
@@ -202,19 +201,12 @@ class AWorldMap extends React.Component<Props, State> {
           type={BorderType.FancyHeader}
           background={BorderBackground.PatternLarge}
           titleText={getStringTableValue(StringIDWidgetNameWorldMap, this.props.stringTable)}
-          cornerButtons={[
-            <FactionCornerButton
-              type={isMaximized ? CornerButtonType.Windowed : CornerButtonType.Maximize}
-              onClick={() => {
-                this.toggleMaximizeSelf();
-              }}
-            />,
-            <FactionCornerButton
-              type={CornerButtonType.Close}
-              onClick={() => {
-                this.closeSelf();
-              }}
-            />
+          onClose={this.closeSelf.bind(this)}
+          slotButtons={[
+            {
+              type: isMaximized ? SlotButtonType.Windowed : SlotButtonType.Maximize,
+              onClick: this.toggleMaximizeSelf.bind(this)
+            }
           ]}
           resizing={
             isMaximized

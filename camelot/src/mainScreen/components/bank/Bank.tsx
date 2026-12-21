@@ -14,7 +14,6 @@ import { SoundEvents } from '@csegames/library/dist/camelotunchained/game/types/
 import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManifest';
 import { ItemDef } from '../../dataSources/manifest/itemManifest';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { getStringTableValue, StringIDGeneralCancel, StringIDGeneralConfirm } from '../../helpers/stringTableHelpers';
 import { Item, ItemLocationType } from '@csegames/library/dist/camelotunchained/game/types/Items';
 import { hideModal, ModalModel, ModalParams, showModal } from '../../redux/modalsSlice';
@@ -101,7 +100,7 @@ class ABank extends React.Component<Props, State> {
         type={BorderType.FancyHeader}
         background={BorderBackground.Leather}
         titleText={getStringTableValue(StringIDBankTitle, this.props.stringTable)}
-        cornerButtons={[<FactionCornerButton type={CornerButtonType.Close} onClick={this.closeSelf.bind(this)} />]}
+        onClose={this.closeSelf.bind(this)}
       >
         {!this.props.isDragCopy && (
           <Escapable

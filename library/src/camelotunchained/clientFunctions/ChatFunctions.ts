@@ -23,6 +23,7 @@ const DEFAULT_CHAT_TABS: ChatTab[] = [
     scopes: [
       ChatScopes.Console,
       ChatScopes.Error,
+      ChatScopes.Faction,
       ChatScopes.Global,
       ChatScopes.Guild,
       ChatScopes.Local,

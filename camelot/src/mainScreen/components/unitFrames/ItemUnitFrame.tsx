@@ -18,6 +18,7 @@ import { Faction } from '@csegames/library/dist/camelotunchained/webAPI/definiti
 import { getStringTableValue } from '../../helpers/stringTableHelpers';
 import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManifest';
 import { NameplateDecorFlags } from '@csegames/library/dist/camelotunchained/game/types/HUDTypes';
+import { EntityResourceIDs } from '@csegames/library/dist/camelotunchained/game/types/EntityResourceIDs';
 import HealthArtURL from '../../../images/resource-unit-frames/Resource-unit-frame-health-arthurian.png';
 import HealthTDDURL from '../../../images/resource-unit-frames/Resource-unit-frame-health-tdd.png';
 import HealthVikingURL from '../../../images/resource-unit-frames/Resource-unit-frame-health-viking.png';
@@ -25,6 +26,7 @@ import HealthFactionlessURL from '../../../images/resource-unit-frames/Resource-
 import { UnitFrameChrome } from './UnitFrameChrome';
 import { UnitFrameChromeFront } from './UnitFrameChromeFront';
 import { UnitFrameBar } from './UnitFrameBar';
+import { SiegeAmmoPips } from './SiegeAmmoPips';
 import { StringIDUnitFrameResourceHealth } from './PlayerUnitFrame';
 
 // CSS classes
@@ -35,9 +37,11 @@ const HealthBarContainer = 'HUD-ItemUnitFrame-HealthBarContainer';
 const HealthBarFill = 'HUD-ItemUnitFrame-HealthBarFill';
 const Marker = 'HUD-ItemUnitFrame-Marker';
 const HealthText = 'HUD-ItemUnitFrame-HealthText';
+const AmmoPips = 'HUD-ItemUnitFrame-AmmoPips';
 const Position = 'HUD-ItemUnitFrame-Position';
 
 const FULL_HEALTH_PERCENT = 1;
+const NO_RESOURCES: Record<string, EntityResource> = {};
 
 const healthImageByFaction: Record<string, string> = {
   Factionless: HealthFactionlessURL,
@@ -55,13 +59,10 @@ interface ReactProps {
 
 interface InjectedProps {
   stringTable: Record<string, StringTableEntryDef>;
+  resources: Record<string, EntityResource>;
 }
 
 type Props = ReactProps & InjectedProps;
-
-function getHealth(entity: AnyEntityStateModel): EntityResource | undefined {
-  return Object.values(entity.resources ?? {})[0];
-}
 
 class AItemUnitFrame extends React.Component<Props> {
   render(): JSX.Element {
@@ -83,6 +84,7 @@ class AItemUnitFrame extends React.Component<Props> {
           <UnitFrameBar slot='health' layout='two-bars' factionID={factionID}>
             {this.renderHealthBar(entity)}
           </UnitFrameBar>
+          {this.renderAmmoPips(factionID)}
           <div className={Position}>
             <TargetPosition isFriendly={this.props.isFriendly} faction={entity.faction} />
           </div>
@@ -100,7 +102,7 @@ class AItemUnitFrame extends React.Component<Props> {
 
   private renderHealthBar(entity: AnyEntityStateModel): JSX.Element {
     const healthImage = healthImageByFaction[Faction[entity.faction]] ?? HealthArtURL;
-    const health = getHealth(entity);
+    const health = this.props.resources[EntityResourceIDs.Health];
     const healthPercent = health ? health.current / health.max : FULL_HEALTH_PERCENT;
 
     return (
@@ -117,12 +119,26 @@ class AItemUnitFrame extends React.Component<Props> {
       </div>
     );
   }
+
+  private renderAmmoPips(factionID: string): JSX.Element | null {
+    const ammo = this.props.resources[EntityResourceIDs.SiegeAmmo];
+    if (!ammo) {
+      return null;
+    }
+
+    return (
+      <div className={AmmoPips}>
+        <SiegeAmmoPips ammo={ammo} factionID={factionID} />
+      </div>
+    );
+  }
 }
 
 function mapStateToProps(state: RootState, ownProps: ReactProps): Props {
   return {
     ...ownProps,
-    stringTable: state.stringTable.stringTable
+    stringTable: state.stringTable.stringTable,
+    resources: state.entities.entityResources[ownProps.entity.entityID] ?? NO_RESOURCES
   };
 }
 

@@ -19,7 +19,8 @@ interface ReactProps extends React.HTMLAttributes<HTMLDivElement> {
   isDisabled?: boolean;
   factionIDOverride?: string;
   background?: BorderBackground;
-  cornerButtons?: React.ReactNode[];
+  /** Adds a close button to the top-right corner. */
+  onClose?: () => void;
   includeTop?: boolean;
   includeLeft?: boolean;
   includeRight?: boolean;
@@ -66,7 +67,6 @@ export class FactionBorderSelectable extends React.Component<Props, State> {
         onMouseDown={this.handleClick.bind(this)}
         onMouseEnter={this.handleMouseEnter.bind(this)}
         onMouseLeave={this.handleMouseLeave.bind(this)}
-        small
         {...otherProps}
       >
         {children}

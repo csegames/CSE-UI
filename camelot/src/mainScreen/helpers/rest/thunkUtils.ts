@@ -22,17 +22,23 @@ function buildError(msg: RequestResult): CallError {
 export type CallThunkConfig = { rejectValue: CallError };
 type CallThunkAPI = BaseThunkAPI<unknown, unknown, Dispatch, CallError, unknown, unknown>;
 
-export async function handleCall(thunkAPI: CallThunkAPI, promise: Promise<RequestResult>) {
+export async function handleCall(
+  thunkAPI: CallThunkAPI,
+  promise: Promise<RequestResult>,
+  onError?: (error: CallError) => void
+) {
+  let error: CallError;
   try {
-    var result = await promise;
+    const result = await promise;
     if (result.ok) {
       return thunkAPI.fulfillWithValue(result.data);
-    } else {
-      return thunkAPI.rejectWithValue(buildError(result));
     }
+    error = buildError(result);
   } catch (unknown) {
-    return thunkAPI.rejectWithValue(toCallError(unknown));
+    error = toCallError(unknown);
   }
+  onError?.(error);
+  return thunkAPI.rejectWithValue(error);
 }
 
 export function buildCallTracking<State extends CallState, Returned, Arg>(

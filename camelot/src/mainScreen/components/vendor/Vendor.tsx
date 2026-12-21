@@ -21,7 +21,6 @@ import {
   StringIDGeneralMinutesRemaining
 } from '../../helpers/stringTableHelpers';
 import { FactionBorder, BorderType, BorderBackground } from '../FactionBorder';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { FactionDivider } from '../FactionDivider';
 import { FactionBorderSelectable } from '../FactionBorderSelectable';
 import { TooltipSource } from '../TooltipSource';
@@ -50,7 +49,7 @@ import { ProgressionTrackDef } from '../../dataSources/manifest/progressionTrack
 import { clientAPI } from '@csegames/library/dist/camelotunchained/MainScreenClientAPI';
 import { FactionPageSwitcher } from '../FactionPageSwitcher';
 import { ItemDef } from '../../dataSources/manifest/itemManifest';
-import { getItemCount } from '../../helpers/inventoryHelpers';
+import { getItemCount, getSellableItems } from '../../helpers/inventoryHelpers';
 import { Item } from '@csegames/library/dist/camelotunchained/game/types/Items';
 import { ProgressState } from '@csegames/library/dist/camelotunchained/game/GameClientModels/EntityState';
 import { StatDef } from '../../dataSources/manifest/statManifest';
@@ -188,7 +187,7 @@ class AVendor extends React.Component<Props, State> {
           type={BorderType.FancyHeader}
           background={BorderBackground.Leather}
           titleText={getStringTableValue(StringIDVendorTitle, this.props.stringTable)}
-          cornerButtons={[<FactionCornerButton type={CornerButtonType.Close} onClick={this.closeSelf.bind(this)} />]}
+          onClose={this.closeSelf.bind(this)}
         >
           {!this.props.isDragCopy && <Escapable escapeID={WIDGET_ID_VENDOR} onEscape={this.closeSelf.bind(this)} />}
           <div className={HeaderContainer} style={{ borderBottomColor: factionData.borderColor }}>
@@ -707,7 +706,7 @@ const mapStateToProps = (state: RootState, ownProps: ReactProps): Props => {
     itemsByStringID,
     progressionTracks,
     selfProgression: state.entities.self?.progression,
-    inventory: state.inventory.primary,
+    inventory: getSellableItems(state.inventory.primary, state.inventory.equipment),
     statsByStringID,
     loggedQuestIDs
   };

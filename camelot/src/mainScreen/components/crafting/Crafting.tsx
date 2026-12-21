@@ -24,7 +24,6 @@ import {
   StringIDGeneralPlus
 } from '../../helpers/stringTableHelpers';
 import Escapable from '../Escapable';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { FactionScrollArea } from '../FactionScrollArea';
 import { FactionButton } from '../FactionButton';
 import { CraftingJobInstance, CraftingJobState, CraftingState } from '../../redux/craftingSlice';
@@ -54,6 +53,7 @@ import { getServerTimeMS } from '../../redux/clockSlice';
 import { formatDurationSeconds } from '@csegames/library/dist/_baseGame/utils/textUtils';
 import { BaseHUDWidgetDraggableHandle } from '../BaseHUDWidgetDraggableHandle';
 import { SoundEvents } from '@csegames/library/dist/camelotunchained/game/types/SoundEvents';
+import { getSellableItems } from '../../helpers/inventoryHelpers';
 
 // Images are imported so that WebPack can find them (and give us errors if they are missing).
 import ProgressBarURL from '../../../images/crafting/bar-crafting.png';
@@ -283,7 +283,7 @@ class ACrafting extends React.Component<Props, State> {
           className={MainBorder}
           type={BorderType.FancyHeader}
           background={BorderBackground.Leather}
-          cornerButtons={[<FactionCornerButton type={CornerButtonType.Close} onClick={this.closeSelf.bind(this)} />]}
+          onClose={this.closeSelf.bind(this)}
           titleText={
             this.props.stationItemDef ? getStringTableValue(this.props.stationItemDef.name, this.props.stringTable) : ''
           }
@@ -1549,7 +1549,7 @@ class ACrafting extends React.Component<Props, State> {
 }
 
 const mapStateToProps = (state: RootState, ownProps: ReactProps): ReactProps & InjectedProps => {
-  const { primary: selfInventory, accountBank: selfAccountBank, wallet: selfWallet } = state.inventory;
+  const { primary, accountBank: selfAccountBank, wallet: selfWallet, equipment } = state.inventory;
   return {
     ...ownProps,
     stringTable: state.stringTable.stringTable,
@@ -1564,7 +1564,7 @@ const mapStateToProps = (state: RootState, ownProps: ReactProps): ReactProps & I
     craftingJobs: state.gameDefs.craftingJobs,
     selfStats: state.entities.entityStats[state.entities.self?.entityID] ?? {},
     selfTags: state.entities.self?.tags ?? {},
-    selfInventory,
+    selfInventory: getSellableItems(primary, equipment),
     selfAccountBank,
     selfWallet,
     tagAffixByNumericID: state.gameDefs.tagAffixByNumericID,

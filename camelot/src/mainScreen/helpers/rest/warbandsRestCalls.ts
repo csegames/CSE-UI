@@ -8,18 +8,30 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { webConf } from '../../redux/networkConfiguration';
 import { CallThunkConfig, handleCall } from './thunkUtils';
 import { CharacterID, WarbandsAPI } from '@csegames/library/dist/camelotunchained/webAPI/definitions';
+import { CallError } from './CallError';
+import { store } from '../../redux/store';
+import { chatHistory } from '../../components/chat/ChatHistory';
+import { ChatLineNotice } from '../../components/chat/lines/ChatLineNotice';
+import { getCallErrorText } from '../errorConversionHelpers';
+import { getStringTableValue, StringIDGeneralRequestFailed } from '../stringTableHelpers';
+
+function addGroupErrorChatNotice(error: CallError): void {
+  const stringTable = store.getState().stringTable.stringTable;
+  const fallbackText = getStringTableValue(StringIDGeneralRequestFailed, stringTable);
+  chatHistory.addLine(new ChatLineNotice(getCallErrorText(error, stringTable, fallbackText)));
+}
 
 export const callCreateInvitation = createAsyncThunk<any, CharacterID, CallThunkConfig>(
   'warbandsAPI/createInvitation',
   async (targetId: CharacterID, thunkAPI) => {
-    return await handleCall(thunkAPI, WarbandsAPI.CreateInvitationV1(webConf, targetId));
+    return await handleCall(thunkAPI, WarbandsAPI.CreateInvitationV1(webConf, targetId), addGroupErrorChatNotice);
   }
 );
 
 export const callCreateInvitationForName = createAsyncThunk<any, string, CallThunkConfig>(
   'warbandsAPI/createInvitationForName',
   async (name: string, thunkAPI) => {
-    return await handleCall(thunkAPI, WarbandsAPI.CreateInvitationV1(webConf, null, name));
+    return await handleCall(thunkAPI, WarbandsAPI.CreateInvitationV1(webConf, null, name), addGroupErrorChatNotice);
   }
 );
 
@@ -69,7 +81,11 @@ type RankParams = { targetID: CharacterID; targetRank: string };
 export const callSetRank = createAsyncThunk<any, RankParams, CallThunkConfig>(
   'warbandsAPI/setRank',
   async (params: RankParams, thunkAPI) => {
-    return await handleCall(thunkAPI, WarbandsAPI.SetRankV1(webConf, params.targetID, params.targetRank));
+    return await handleCall(
+      thunkAPI,
+      WarbandsAPI.SetRankV1(webConf, params.targetID, params.targetRank),
+      addGroupErrorChatNotice
+    );
   }
 );
 

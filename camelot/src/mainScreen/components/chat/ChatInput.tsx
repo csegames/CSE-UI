@@ -160,11 +160,9 @@ class AChatInput extends React.Component<Props, State> {
       this.props.onWhisperTargetConsumed();
     }
 
-    // Text was requested elsewhere (e.g. linking an item); add it after whatever the player has typed.
+    // Text was requested elsewhere (e.g. linking an item).
     if (this.props.insertTextRequest && this.props.insertTextRequest !== prevProps.insertTextRequest) {
-      const { text } = this.state;
-      const separator = text && !text.endsWith(' ') ? ' ' : '';
-      this.setState({ text: `${text}${separator}${this.props.insertTextRequest}` });
+      this.appendText(this.props.insertTextRequest);
       this.props.onInsertTextConsumed();
     }
 
@@ -201,14 +199,18 @@ class AChatInput extends React.Component<Props, State> {
   private insertEmote(name: string, e: React.MouseEvent): void {
     // This click closes the picker, so Chat's click-outside check would no longer find the target inside chat.
     e.stopPropagation();
+    this.appendText(getEmoteCode(name));
+    this.setState({ isEmotePickerOpen: false });
+  }
+
+  // Adds text after whatever the player has typed. Dropped if the message would get too long.
+  private appendText(addition: string): void {
     const { text } = this.state;
     const separator = text && !text.endsWith(' ') ? ' ' : '';
-    const newText = `${text}${separator}${getEmoteCode(name)}`;
-    if (newText.length > this.props.maxChatMessageLength) {
-      this.setState({ isEmotePickerOpen: false });
-      return;
+    const newText = `${text}${separator}${addition}`;
+    if (newText.length <= this.props.maxChatMessageLength) {
+      this.setState({ text: newText });
     }
-    this.setState({ text: newText, isEmotePickerOpen: false });
   }
 
   private renderSelectedScope(): React.ReactNode {

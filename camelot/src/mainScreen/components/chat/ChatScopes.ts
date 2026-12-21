@@ -144,6 +144,8 @@ export const allChatScopeDisplayData: Record<ChatScope, ChatScopeDisplayData> = 
     nameStringID: 'ChatScopeNameZone',
     descriptionStringID: 'ChatScopeDescriptionZone',
     missingStringID: 'ChatScopeMissingZone',
+    joinedStringID: 'ChatScopeJoinedZone',
+    leftStringID: 'ChatScopeLeftZone',
     color: '#00c59a',
     selectionType: SelectionType.Visible,
     showFaction: false

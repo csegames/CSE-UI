@@ -25,7 +25,6 @@ import { ItemIcon } from './items/ItemIcon';
 import { StatDef } from '../dataSources/manifest/statManifest';
 import { EntityStat, TagState } from '@csegames/library/dist/camelotunchained/game/GameClientModels/EntityState';
 import { BorderBackground, BorderType, FactionBorder } from './FactionBorder';
-import { CornerButtonType, FactionCornerButton } from './FactionCornerButton';
 import { BaseHUDWidgetDraggableHandle } from './BaseHUDWidgetDraggableHandle';
 import { FactionSlidingPanel } from './FactionSlidingPanel';
 import { TooltipSource } from './TooltipSource';
@@ -312,14 +311,7 @@ class AEquipped extends React.Component<Props, State> {
           type={BorderType.FancyHeader}
           background={BorderBackground.Leather}
           titleText={getStringTableValue(StringIDEquippedTitle, this.props.stringTable)}
-          cornerButtons={[
-            <FactionCornerButton
-              type={CornerButtonType.Close}
-              onClick={() => {
-                this.closeSelf();
-              }}
-            />
-          ]}
+          onClose={this.closeSelf.bind(this)}
         >
           <div className={BodyContainer}>
             <FactionBorder

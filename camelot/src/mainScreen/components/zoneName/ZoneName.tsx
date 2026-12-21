@@ -10,9 +10,9 @@ import { HUDLayer, HUDWidgetRegistration } from '../../redux/hudSlice';
 import { RootState } from '../../redux/store';
 import { HUDHorizontalAnchor, HUDVerticalAnchor } from '@csegames/library/dist/camelotunchained/game/types/HUDTypes';
 import { ZoneInfo } from '@csegames/library/dist/camelotunchained/webAPI/definitions';
-import { getStringTableValue, getTokenizedStringTableValue, StringIDGeneralParenthesis } from '../../helpers/stringTableHelpers';
+import { getTokenizedStringTableValue, StringIDGeneralParenthesis } from '../../helpers/stringTableHelpers';
 import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManifest';
-import { allMapDetails } from '../../helpers/mapHelpers';
+import { getZoneDisplayName } from '../../helpers/mapHelpers';
 import { FactionBorder, BorderType, BorderBackground } from '../FactionBorder';
 
 // CSS classes
@@ -35,10 +35,7 @@ class AZoneName extends React.Component<Props> {
   render(): JSX.Element {
     const zone = this.props.zones[this.props.zoneID];
     const name = zone
-      ? getStringTableValue(
-          allMapDetails[zone.Name.toLowerCase()]?.nameStringID ?? zone.Name,
-          this.props.stringTable
-        )
+      ? getZoneDisplayName(zone, this.props.stringTable)
       : getTokenizedStringTableValue(StringIDGeneralParenthesis, this.props.stringTable, {
           CONTENTS: this.props.zoneID
         });

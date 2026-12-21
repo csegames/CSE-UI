@@ -10,6 +10,7 @@ import { requestAddImagesToCache, requestRemoveImagesFromCache } from '../dataSo
 import { getRaceData } from '../gameData/raceData';
 import { ClassDef } from '../dataSources/manifest/classManifest';
 import { allNPCTierIconImages } from './npcTierHelpers';
+import { allSiegeEngineIconImages } from './siegeEngineHelpers';
 import { hasUnitFrameIconArt } from './classIconHelpers';
 
 let cachedFaction: Faction | null = null;
@@ -84,6 +85,7 @@ export function cacheTargetUnitFrameImages(): void {
     ]);
   });
   requestAddImagesToCache(targetUnitFrameRequestor, allNPCTierIconImages);
+  requestAddImagesToCache(targetUnitFrameRequestor, allSiegeEngineIconImages);
 }
 
 export function cacheNPCClassIconImages(classDefs: ClassDef[]): void {

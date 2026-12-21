@@ -36,7 +36,6 @@ import {
 } from '../../helpers/abilityBookHelpers';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
 import { Faction } from '@csegames/library/dist/camelotunchained/graphql/schema';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { FactionBorderSelectable } from '../FactionBorderSelectable';
 import { PlayerEntityStateModel } from '@csegames/library/dist/camelotunchained/game/GameClientModels/EntityState';
 import { requestAddImagesToCache, requestRemoveImagesFromCache } from '../../dataSources/imageCacheService';
@@ -134,14 +133,7 @@ class AAbilityBook extends React.Component<Props, State> {
           type={BorderType.FancyHeader}
           background={BorderBackground.Leather}
           titleText={getStringTableValue(StringIDAbilityBookTitle, this.props.stringTable)}
-          cornerButtons={[
-            <FactionCornerButton
-              type={CornerButtonType.Close}
-              onClick={() => {
-                this.closeSelf();
-              }}
-            />
-          ]}
+          onClose={this.closeSelf.bind(this)}
         >
           {!this.props.isDragCopy && (
             <Escapable escapeID={WIDGET_ID_ABILITY_BOOK} onEscape={this.closeSelf.bind(this)} />

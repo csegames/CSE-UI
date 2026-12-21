@@ -13,7 +13,6 @@ import { HUDHorizontalAnchor, HUDVerticalAnchor } from '@csegames/library/dist/c
 import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManifest';
 import { getStringTableValue } from '../../helpers/stringTableHelpers';
 import { FactionBorder, BorderType, BorderBackground } from '../FactionBorder';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { FactionBorderSelectable } from '../FactionBorderSelectable';
 import { TooltipSource } from '../TooltipSource';
 import { FactionTabBadge } from '../FactionTabBadge';
@@ -89,7 +88,7 @@ class ASocial extends React.Component<Props & DispatchProp, State> {
           type={BorderType.FancyHeader}
           background={BorderBackground.Leather}
           titleText={getStringTableValue(StringIDSocialTitle, this.props.stringTable)}
-          cornerButtons={[<FactionCornerButton type={CornerButtonType.Close} onClick={this.closeSelf.bind(this)} />]}
+          onClose={this.closeSelf.bind(this)}
         >
           {!this.props.isDragCopy && (
             <Escapable

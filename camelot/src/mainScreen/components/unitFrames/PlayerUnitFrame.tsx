@@ -30,6 +30,8 @@ import { isClassLevelNumberShown, UnitFrameGemState, UnitFrameChrome } from './U
 import { UnitFrameChromeFront } from './UnitFrameChromeFront';
 import { getTagFromString, tagsMatch, TagVeilPlane } from '../../helpers/tagHelpers';
 import { UnitFrameBar, UnitFrameBarLayout } from './UnitFrameBar';
+import { UnitFramePip } from './UnitFramePip';
+import { UnitFrameResourcePips } from './UnitFrameResourcePips';
 import { ClassIconTooltip } from './ClassIconTooltip';
 import { UnitFrameTextTooltip } from './UnitFrameTextTooltip';
 import { DETERMINATION_BUFF_STRING_ID, DETERMINATION_PIP_STACK_THRESHOLDS } from '../../helpers/statusHelpers';
@@ -80,10 +82,6 @@ const SecondaryMiddleBar = 'HUD-PlayerUnitFrame-SecondaryMiddleBar';
 const PrimaryResourceText = 'HUD-PlayerUnitFrame-PrimaryResourceText';
 const SecondaryResourceText = 'HUD-PlayerUnitFrame-SecondaryResourceText';
 const ResourcePips = 'HUD-PlayerUnitFrame-ResourcePips';
-const ResourcePip = 'HUD-PlayerUnitFrame-ResourcePip';
-const ResourcePipContent = 'HUD-PlayerUnitFrame-ResourcePipContent';
-const ResourcePipBackground = 'HUD-PlayerUnitFrame-ResourcePipBackground';
-const ResourcePipFill = 'HUD-PlayerUnitFrame-ResourcePipFill';
 const NameText = 'HUD-PlayerUnitFrame-NameText';
 const SecondaryFill = 'HUD-PlayerUnitFrame-SecondaryFill';
 
@@ -490,35 +488,26 @@ class PlayerUnitFrame extends React.PureComponent<Props> {
       <>
         {determination && (
           <div className={ResourcePips}>
-            {DETERMINATION_PIP_STACK_THRESHOLDS.map((threshold, i) =>
-              this.renderResourcePip(i, this.props.determinationStacks >= threshold, DeterminationPipFull, factionData)
-            )}
+            {DETERMINATION_PIP_STACK_THRESHOLDS.map((threshold, i) => (
+              <UnitFramePip
+                key={i}
+                isFull={this.props.determinationStacks >= threshold}
+                fillImage={DeterminationPipFull}
+                backgroundImage={factionData.unitFrameResourcePipBackground}
+              />
+            ))}
           </div>
         )}
         {judgement && (
           <div className={ResourcePips}>
-            {Array.from({ length: judgement.max }, (_, i) =>
-              this.renderResourcePip(i, judgement.current >= i + 1, JudgementPipFull, factionData)
-            )}
+            <UnitFrameResourcePips
+              resource={judgement}
+              fillImage={JudgementPipFull}
+              backgroundImage={factionData.unitFrameResourcePipBackground}
+            />
           </div>
         )}
       </>
-    );
-  }
-
-  private renderResourcePip(
-    pipIndex: number,
-    isFull: boolean,
-    fillImage: string,
-    factionData: FactionData
-  ): JSX.Element {
-    return (
-      <div key={pipIndex} className={ResourcePip}>
-        <div className={ResourcePipContent}>
-          <img className={ResourcePipBackground} src={factionData.unitFrameResourcePipBackground} />
-          <img className={`${ResourcePipFill}${isFull ? ' full' : ''}`} src={fillImage} />
-        </div>
-      </div>
     );
   }
 

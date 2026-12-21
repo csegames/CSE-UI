@@ -16,7 +16,6 @@ export class ItemHandler implements EmbedHandler<React.ReactChild> {
   public readonly name = 'item';
 
   render(embed: EmbedRecord): React.ReactChild | null {
-    console.log(embed);
     if (!embed.data['data']) return badItem;
     try {
       const result = JSON.parse(embed.data['data']);

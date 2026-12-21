@@ -10,7 +10,6 @@ import { hideModal, ModalButtonModel, ModalParams } from '../redux/modalsSlice';
 import { RootState } from '../redux/store';
 import Escapable from './Escapable';
 import { BorderBackground, BorderType, FactionBorder } from './FactionBorder';
-import { CornerButtonType, FactionCornerButton } from './FactionCornerButton';
 import { FactionButton } from './FactionButton';
 import { CSETransition } from '../../shared/components/CSETransition';
 import { getStringTableValue, StringIDGeneralOk } from '../helpers/stringTableHelpers';
@@ -146,19 +145,7 @@ class ModalPane extends React.Component<Props & DispatchProp, State> {
           type={BorderType.Decorative}
           background={BorderBackground.PatternLarge}
           titleText={modal.content.title}
-          cornerButtons={
-            modal.hideCloseButton
-              ? []
-              : [
-                  <FactionCornerButton
-                    small
-                    type={CornerButtonType.Close}
-                    onClick={() => {
-                      this.props.dispatch?.(hideModal());
-                    }}
-                  />
-                ]
-          }
+          onClose={modal.hideCloseButton ? undefined : () => this.props.dispatch(hideModal())}
         >
           <div className={ContentRoot}>
             {modal.content.message && <div className={MessageText}>{modal.content.message}</div>}

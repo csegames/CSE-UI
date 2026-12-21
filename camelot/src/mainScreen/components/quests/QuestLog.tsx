@@ -23,7 +23,6 @@ import {
 } from '../../helpers/stringTableHelpers';
 import { BaseHUDWidgetDraggableHandle } from '../BaseHUDWidgetDraggableHandle';
 import { BorderBackground, BorderType, FactionBorder } from '../FactionBorder';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { addConditionalWidgetExiting, HUDLayer, HUDWidgetRegistration } from '../../redux/hudSlice';
 import { getFactionData } from '../../gameData/factionData';
 import { FactionScrollArea } from '../FactionScrollArea';
@@ -52,7 +51,7 @@ import ContextMenuSource from '../ContextMenuSource';
 import { ContextMenuItem } from '../../redux/contextMenuSlice';
 import { clientAPI } from '@csegames/library/dist/camelotunchained/MainScreenClientAPI';
 import { SoundEvents } from '@csegames/library/dist/camelotunchained/game/types/SoundEvents';
-import { getItemCount } from '../../helpers/inventoryHelpers';
+import { getItemCount, getSellableItems } from '../../helpers/inventoryHelpers';
 import { Item } from '@csegames/library/dist/camelotunchained/game/types/Items';
 import { ProgressState } from '@csegames/library/dist/camelotunchained/game/GameClientModels/EntityState';
 import { MoneyDisplay } from '../../../shared/components/MoneyDisplay';
@@ -180,14 +179,7 @@ class AQuestLog extends React.Component<Props & DispatchProp, State> {
           type={BorderType.FancyHeader}
           background={BorderBackground.Leather}
           titleText={getStringTableValue(StringIDQuestLogTitle, this.props.stringTable)}
-          cornerButtons={[
-            <FactionCornerButton
-              type={CornerButtonType.Close}
-              onClick={() => {
-                this.closeSelf();
-              }}
-            />
-          ]}
+          onClose={this.closeSelf.bind(this)}
         >
           <div className={HeaderSection}>
             <div className={BountyTimer} style={{ color: factionData.mailSenderColor }}>
@@ -890,7 +882,7 @@ const mapStateToProps = (state: RootState, ownProps: ReactProps): Props => {
     rolloverTime,
     quests,
     defs: state.gameDefs,
-    inventory: state.inventory.primary,
+    inventory: getSellableItems(state.inventory.primary, state.inventory.equipment),
     selfProgression: state.entities.self?.progression
   };
 };

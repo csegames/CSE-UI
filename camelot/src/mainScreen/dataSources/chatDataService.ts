@@ -12,7 +12,8 @@ import { ChatScopes, isChatScope } from '@csegames/library/dist/camelotunchained
 import { ChatServiceListener } from '@csegames/library/dist/chat/ChatServiceListener';
 import { ErroredResponse, ReceivedResponse, RoomRecord } from '@csegames/library/dist/chat/generated/uce-chat-v3';
 import { ExternalDataSource } from '../redux/externalDataSource';
-import { getStringTableValue } from '../helpers/stringTableHelpers';
+import { getTokenizedStringTableValue } from '../helpers/stringTableHelpers';
+import { getZoneDisplayName } from '../helpers/mapHelpers';
 import { convertError, isServiceError } from '../helpers/errorConversionHelpers';
 import { Chat } from '../components/chat/Chat';
 import { chatHistory } from '../components/chat/ChatHistory';
@@ -59,16 +60,27 @@ export class ChatDataService extends ExternalDataSource implements ChatServiceLi
 
   onJoined(room: RoomRecord): void {
     if (!isChatScope(room.scope)) return;
-    const id = allChatScopeDisplayData[room.scope]?.joinedStringID;
-    if (!id) return;
-    chatHistory.addLine(new ChatLineNotice(getStringTableValue(id, this.reduxState.stringTable.stringTable)));
+    this.addRoomNotice(room, allChatScopeDisplayData[room.scope]?.joinedStringID);
   }
 
   onLeft(room: RoomRecord): void {
     if (!isChatScope(room.scope)) return;
-    const id = allChatScopeDisplayData[room.scope]?.leftStringID;
-    if (!id) return;
-    chatHistory.addLine(new ChatLineNotice(getStringTableValue(id, this.reduxState.stringTable.stringTable)));
+    this.addRoomNotice(room, allChatScopeDisplayData[room.scope]?.leftStringID);
+  }
+
+  private addRoomNotice(room: RoomRecord, stringID: string | undefined): void {
+    if (!stringID) return;
+    const stringTable = this.reduxState.stringTable.stringTable;
+    const tokens: Record<string, string> = {};
+    if (room.scope === ChatScopes.Zone) {
+      // Zone room IDs are zone:{zoneInstanceID}:{faction}. Until the chat server knows the player's zone,
+      // they're in a placeholder zone room, which has no name to show.
+      const [, zoneInstanceID] = room.id.split(':');
+      const zone = this.reduxState.zones.zones[zoneInstanceID];
+      if (!zone) return;
+      tokens.ZONE_NAME = getZoneDisplayName(zone, stringTable);
+    }
+    chatHistory.addLine(new ChatLineNotice(getTokenizedStringTableValue(stringID, stringTable, tokens)));
   }
 
   onReceived(message: ReceivedResponse): void {

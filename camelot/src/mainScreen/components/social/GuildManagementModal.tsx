@@ -10,7 +10,6 @@ import { AddDispatch, RootState } from '../../redux/store';
 import { StringTableEntryDef } from '../../dataSources/manifest/stringTableManifest';
 import { FactionBorder, BorderType, BorderBackground } from '../FactionBorder';
 import { GuildRank, GuildSnapshot } from '@csegames/library/dist/camelotunchained/game/GameClientModels/GuildSnapshot';
-import { CornerButtonType, FactionCornerButton } from '../FactionCornerButton';
 import { PlayerEntityStateModel } from '@csegames/library/dist/camelotunchained/game/GameClientModels/EntityState';
 import { hideModal, ModalModel, ModalParams, showModal } from '../../redux/modalsSlice';
 import {
@@ -136,9 +135,7 @@ class AGuildManagementModal extends React.Component<Props, State> {
         className={Root}
         type={BorderType.Decorative}
         background={BorderBackground.Leather}
-        cornerButtons={[
-          <FactionCornerButton type={CornerButtonType.Close} onClick={this.attemptClose.bind(this)} small />
-        ]}
+        onClose={this.attemptClose.bind(this)}
       >
         <Escapable escapeID={`GuildManagementModal`} onEscape={this.attemptClose.bind(this)} />
         {this.renderNameSection()}

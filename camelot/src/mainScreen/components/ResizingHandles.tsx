@@ -35,15 +35,6 @@ const TopLeftHandle = 'ResizingHandles-TopLeftHandle';
 const MOUSE_UP_NEEDED_REASON_RESIZING = 'Resizing';
 
 interface ReactProps extends React.HTMLAttributes<HTMLDivElement> {
-  // If this is applied to a widget with a standard FactionBorder, the BorderType plus faction will determine
-  // where those buttons live, and the button count matters for width... what a mess.
-
-  // Can we add resizable handles directly to FactionBorder?  Is that possible?
-
-  // How much of the top-right corner's edges shouldn't be drag-sizeable because
-  // the close and maximize buttons live there?
-  cornerButtonWidthVmin: number;
-  cornerButtonHeightVmin: number;
   /** Fires every time the mouse moves while dragging a handle. */
   onSizeChanged: (deltaTop: number, deltaRight: number, deltaBottom: number, deltaLeft: number) => void;
   /** Fires when the mouse button is released to end a resize action. */
@@ -73,28 +64,16 @@ class AResizingHandles extends React.Component<Props> {
   public render(): React.ReactNode {
     const { children, className, ...otherProps } = this.props;
 
-    const hasCornerButtons = this.props.cornerButtonWidthVmin > 0;
-
     return (
       <div {...otherProps} className={`${Root} ${className}`}>
         <div className={BottomHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.Bottom)} />
-        <div
-          className={TopHandle}
-          style={{ right: `${this.props.cornerButtonWidthVmin}vmin` }}
-          onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.Top)}
-        />
+        <div className={TopHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.Top)} />
         <div className={LeftHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.Left)} />
-        <div
-          className={RightHandle}
-          style={{ top: `${this.props.cornerButtonHeightVmin}vmin` }}
-          onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.Right)}
-        />
+        <div className={RightHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.Right)} />
         <div className={BottomLeftHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.BottomLeft)} />
         <div className={BottomRightHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.BottomRight)} />
         <div className={TopLeftHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.TopLeft)} />
-        {!hasCornerButtons && (
-          <div className={TopRightHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.TopRight)} />
-        )}
+        <div className={TopRightHandle} onMouseDown={this.handleMouseDown.bind(this, SizingAnchor.TopRight)} />
       </div>
     );
   }

@@ -11,7 +11,8 @@ import { RootState } from '../redux/store';
 import { getFactionData, FactionData } from '../gameData/factionData';
 import { FactionTitle } from './FactionTitle';
 import { ResizingHandles } from './ResizingHandles';
-import { Faction } from '@csegames/library/dist/camelotunchained/graphql/schema';
+import { SoundEvents } from '@csegames/library/dist/camelotunchained/game/types/SoundEvents';
+import { clientAPI } from '@csegames/library/dist/camelotunchained/MainScreenClientAPI';
 
 const Root = 'HUD-FactionBorder-Root';
 const StandardBackground = 'HUD-FactionBorder-StandardBackground';
@@ -22,7 +23,10 @@ const DecorativeCorner = 'HUD-FactionBorder-DecorativeCorner';
 const EdgeContainer = 'HUD-FactionBorder-EdgeContainer';
 const VerticalBorder = 'HUD-FactionBorder-VerticalBorder';
 const HorizontalBorder = 'HUD-FactionBorder-HorizontalBorder';
-const CornerButtonsContainer = 'HUD-FactionBorder-CornerButtonsContainer';
+const SlotButtonArea = 'HUD-FactionBorder-SlotButtonArea';
+const SlotButton = 'HUD-FactionBorder-SlotButton';
+const SlotButtonImage = 'HUD-FactionBorder-SlotButtonImage';
+const SlotButtonFrame = 'HUD-FactionBorder-SlotButtonFrame';
 const FancyHeaderContainer = 'HUD-FactionBorder-FancyHeaderContainer';
 const FancyHeaderBookend = 'HUD-FactionBorder-FancyHeaderBookend';
 const FancyHeaderLabel = 'HUD-FactionBorder-FancyHeaderLabel';
@@ -69,11 +73,49 @@ interface NoneBorderDef extends BorderDef {
   category: BorderCategory.None;
 }
 
+type FactionImageKey = {
+  [K in keyof FactionData]: FactionData[K] extends string ? K : never;
+}[keyof FactionData];
+
+/** Where the close button sits on the top-right corner art, measured in that art's pixels. */
+interface CloseButtonDef {
+  cornerArtSizePx: number;
+  leftPx: number;
+  topPx: number;
+  sizePx: number;
+}
+
+export enum SlotButtonType {
+  Maximize,
+  Windowed
+}
+
+interface SlotButtonDef {
+  type: SlotButtonType;
+  onClick: () => void;
+}
+
+const SlotButtonImageKeys: Record<SlotButtonType, FactionImageKey> = {
+  [SlotButtonType.Maximize]: 'windowMaximizeSlotImage',
+  [SlotButtonType.Windowed]: 'windowWindowedSlotImage'
+};
+
+/** Space between buttons lined up left of the close button, as a fraction of the button size. */
+const SlotButtonGapRatio = 0.35;
+
+/** The frame behind each extra button is 100px art; the button fills its middle 80px. */
+const SlotFrameArtSizePx = 100;
+const SlotFrameHoleSizePx = 80;
+
 interface BasicBorderDef extends BorderDef {
   defaultCornerSize: string;
   defaultEdgeSize: string;
   tlCornerKey: string;
   trCornerKey: string;
+  /** Top-right corner with an empty slot, shown when the border has a close button. */
+  trCornerKeyEmpty?: string;
+  /** Close button placed in the slot of `trCornerKeyEmpty`. Borders without one can't show a close button. */
+  closeButton?: CloseButtonDef;
   blCornerKey: string;
   brCornerKey: string;
   boxShadowColorKey?: string;
@@ -86,6 +128,7 @@ interface SimpleBorderDef extends BasicBorderDef {
 interface DecorativeBorderDef extends BasicBorderDef {
   category: BorderCategory.Decorative;
   trCornerKeyEmpty: string;
+  closeButton: CloseButtonDef;
   tEdgeKey: string;
   rEdgeKey: string;
   bEdgeKey: string;
@@ -102,6 +145,13 @@ interface FancyBorderDef extends BasicBorderDef {
 
 type AnyBorderDef = NoneBorderDef | SimpleBorderDef | DecorativeBorderDef | FancyBorderDef;
 
+const PrimaryCloseButton: CloseButtonDef = {
+  cornerArtSizePx: 256,
+  leftPx: 17,
+  topPx: 140,
+  sizePx: 100
+};
+
 const AllBorders: Record<BorderType, AnyBorderDef> = {
   [BorderType.None]: {
     category: BorderCategory.None,
@@ -114,6 +164,8 @@ const AllBorders: Record<BorderType, AnyBorderDef> = {
     defaultEdgeSize: '0.2vmin',
     tlCornerKey: 'cornerPrimaryTopLeftImage',
     trCornerKey: 'cornerPrimaryTopRightImage',
+    trCornerKeyEmpty: 'cornerPrimaryTopRightEmptyImage',
+    closeButton: PrimaryCloseButton,
     blCornerKey: 'cornerPrimaryBottomLeftImage',
     brCornerKey: 'cornerPrimaryBottomRightImage'
   },
@@ -135,6 +187,12 @@ const AllBorders: Record<BorderType, AnyBorderDef> = {
     tlCornerKey: 'cornerDecorativeTopLeftImage',
     trCornerKey: 'cornerDecorativeTopRightImage',
     trCornerKeyEmpty: 'cornerDecorativeTopRightEmptyImage',
+    closeButton: {
+      cornerArtSizePx: 256,
+      leftPx: 31,
+      topPx: 124,
+      sizePx: 100
+    },
     blCornerKey: 'cornerDecorativeBottomLeftImage',
     brCornerKey: 'cornerDecorativeBottomRightImage',
     tEdgeKey: 'edgeDecorativeTopImage',
@@ -163,6 +221,13 @@ const AllBorders: Record<BorderType, AnyBorderDef> = {
     defaultEdgeSize: '5vmin',
     tlCornerKey: 'cornerFancyTopLeftHeaderImage',
     trCornerKey: 'cornerFancyTopRightHeaderImage',
+    trCornerKeyEmpty: 'cornerFancyTopRightHeaderEmptyImage',
+    closeButton: {
+      cornerArtSizePx: 1024,
+      leftPx: 554,
+      topPx: 369,
+      sizePx: 100
+    },
     blCornerKey: 'cornerFancyBottomLeftImage',
     brCornerKey: 'cornerFancyBottomRightImage',
     tEdgeKey: 'edgeFancyTopImage',
@@ -177,6 +242,8 @@ const AllBorders: Record<BorderType, AnyBorderDef> = {
     defaultEdgeSize: '0.2vmin',
     tlCornerKey: 'cornerPrimaryTopLeftImage',
     trCornerKey: 'cornerPrimaryTopRightImage',
+    trCornerKeyEmpty: 'cornerPrimaryTopRightEmptyImage',
+    closeButton: PrimaryCloseButton,
     blCornerKey: 'cornerPrimaryBottomLeftImage',
     brCornerKey: 'cornerPrimaryBottomRightImage',
     boxShadowColorKey: 'selectionGlowColor'
@@ -194,8 +261,10 @@ interface ReactProps extends React.HTMLAttributes<HTMLDivElement> {
   includeBottom?: boolean;
   background?: BorderBackground | string;
   titleText?: string;
-  cornerButtons?: React.ReactNode[];
-  small?: boolean;
+  /** Adds a close button to the top-right corner. Secondary and Fancy borders have no slot art, so they show none. */
+  onClose?: () => void;
+  /** Buttons lined up to the left of the close button, in left-to-right order. */
+  slotButtons?: SlotButtonDef[];
   /** If set, <ResizingHandles> will be rendered. */
   resizing?: {
     /** Fires every time the mouse moves while dragging a handle. */
@@ -225,19 +294,14 @@ class AFactionBorder extends React.Component<Props> {
       includeRight,
       includeBottom,
       background,
-      cornerButtons,
+      onClose,
+      slotButtons,
       titleText,
-      small,
       resizing,
       ...otherProps
     } = this.props;
 
     background = background ?? BorderBackground.None;
-
-    const def = AllBorders[type];
-
-    const isDecorative = def.category === BorderCategory.Decorative;
-    const isFancy = def.category === BorderCategory.Fancy;
 
     const classNames = [Root];
     if (className) {
@@ -249,20 +313,24 @@ class AFactionBorder extends React.Component<Props> {
           <div className={StandardBackground} style={this.getBackgroundStyle()} />
         )}
         {this.props.children}
-        {this.renderBorder()}
-        {this.props.cornerButtons && (
-          <div
-            className={`${CornerButtonsContainer}${small ? ' small' : ''}${isDecorative ? ' decorative' : ''}${
-              isFancy ? ' fancy' : ''
-            } ${uiFactionID}`}
-          >
-            {this.props.cornerButtons}
-          </div>
-        )}
-        {titleText && this.renderHeader()}
+        {/* Under the border, so the border's buttons win clicks where they overlap a handle. */}
         {this.renderResizingHandles()}
+        {this.renderBorder()}
+        {titleText && this.renderHeader()}
       </div>
     );
+  }
+
+  private getSlotCloseButton(): CloseButtonDef | undefined {
+    const def = AllBorders[this.props.type];
+    if (!this.props.onClose || def.category === BorderCategory.None) {
+      return undefined;
+    }
+    return def.closeButton;
+  }
+
+  private getTopRightCornerKey(def: BasicBorderDef): string {
+    return this.getSlotCloseButton() ? def.trCornerKeyEmpty ?? def.trCornerKey : def.trCornerKey;
   }
 
   private getBackgroundStyle(): React.CSSProperties {
@@ -380,6 +448,15 @@ class AFactionBorder extends React.Component<Props> {
     const borderSize = this.props.borderSize ?? def.defaultEdgeSize;
     const cornerSize = this.props.cornerSize ?? def.defaultCornerSize;
 
+    const closeButton = this.getSlotCloseButton();
+    const trCornerKey = this.getTopRightCornerKey(def);
+    const trCornerStyle: React.CSSProperties = {
+      width: cornerSize,
+      height: cornerSize,
+      right: `calc(${cornerSize} / -2)`,
+      top: `calc(${cornerSize} / -2)`
+    };
+
     return (
       <>
         <div
@@ -406,16 +483,14 @@ class AFactionBorder extends React.Component<Props> {
           />
         )}
         {includeTop && includeRight && (
-          <img
-            style={{
-              width: cornerSize,
-              height: cornerSize,
-              right: `calc(${cornerSize} / -2)`,
-              top: `calc(${cornerSize} / -2)`
-            }}
-            className={Corner}
-            src={factionData[def.trCornerKey as keyof FactionData] as string}
-          />
+          <>
+            <img
+              style={trCornerStyle}
+              className={Corner}
+              src={factionData[trCornerKey as keyof FactionData] as string}
+            />
+            {closeButton && this.renderSlotButtons(closeButton, trCornerStyle)}
+          </>
         )}
         {includeBottom && includeLeft && (
           <img
@@ -483,7 +558,9 @@ class AFactionBorder extends React.Component<Props> {
       width: `calc(100%${horizontalCornerAdjustment})`
     };
 
-    const trCornerKey = (this.props.cornerButtons?.length ?? 0) > 0 ? def.trCornerKeyEmpty : def.trCornerKey;
+    const closeButton = this.getSlotCloseButton();
+    const trCornerKey = this.getTopRightCornerKey(def);
+    const trCornerStyle: React.CSSProperties = { ...cornerStyle, top: '0', right: '0' };
 
     return (
       <div
@@ -544,11 +621,14 @@ class AFactionBorder extends React.Component<Props> {
         {includeRight && (
           <>
             {includeTop && (
-              <img
-                className={DecorativeCorner}
-                style={{ ...cornerStyle, top: '0', right: '0' }}
-                src={factionData[trCornerKey as keyof FactionData] as string}
-              />
+              <>
+                <img
+                  className={DecorativeCorner}
+                  style={trCornerStyle}
+                  src={factionData[trCornerKey as keyof FactionData] as string}
+                />
+                {closeButton && this.renderSlotButtons(closeButton, trCornerStyle)}
+              </>
             )}
             <div className={EdgeContainer} style={{ ...verticalEdgeContainerStyle, right: '0' }}>
               <div
@@ -602,6 +682,10 @@ class AFactionBorder extends React.Component<Props> {
       width: cornerSize,
       height: cornerSize
     };
+
+    const closeButton = this.getSlotCloseButton();
+    const trCornerKey = this.getTopRightCornerKey(def);
+    const trCornerStyle: React.CSSProperties = { ...cornerStyle, top: '0', right: '0' };
 
     return (
       <div
@@ -682,11 +766,14 @@ class AFactionBorder extends React.Component<Props> {
         {includeRight && (
           <>
             {includeTop && (
-              <img
-                className={DecorativeCorner}
-                style={{ ...cornerStyle, top: '0', right: '0' }}
-                src={factionData[def.trCornerKey as keyof FactionData] as string}
-              />
+              <>
+                <img
+                  className={DecorativeCorner}
+                  style={trCornerStyle}
+                  src={factionData[trCornerKey as keyof FactionData] as string}
+                />
+                {closeButton && this.renderSlotButtons(closeButton, trCornerStyle)}
+              </>
             )}
             <div
               className={EdgeContainer}
@@ -716,6 +803,55 @@ class AFactionBorder extends React.Component<Props> {
     );
   }
 
+  private renderSlotButtons(closeButton: CloseButtonDef, cornerStyle: React.CSSProperties): React.ReactNode {
+    const factionData = getFactionData(this.props.uiFactionID);
+    const slotButtons = this.props.slotButtons ?? [];
+    const toCornerPercent = (px: number): string => `${(px / closeButton.cornerArtSizePx) * 100}%`;
+    const toBoxStyle = (leftPx: number, topPx: number, sizePx: number): React.CSSProperties => ({
+      left: toCornerPercent(leftPx),
+      top: toCornerPercent(topPx),
+      width: toCornerPercent(sizePx),
+      height: toCornerPercent(sizePx)
+    });
+    const stepPx = closeButton.sizePx * (1 + SlotButtonGapRatio);
+    const frameSizePx = (closeButton.sizePx * SlotFrameArtSizePx) / SlotFrameHoleSizePx;
+    const frameInsetPx = (frameSizePx - closeButton.sizePx) / 2;
+
+    const renderButton = (leftPx: number, imageURL: string, onClick: (() => void) | undefined): React.ReactNode => (
+      <div
+        className={SlotButton}
+        style={toBoxStyle(leftPx, closeButton.topPx, closeButton.sizePx)}
+        onMouseUp={this.onSlotButtonMouseUp.bind(this, onClick)}
+      >
+        <img className={SlotButtonImage} src={imageURL} />
+      </div>
+    );
+
+    return (
+      <div className={SlotButtonArea} style={cornerStyle}>
+        {slotButtons.map((slotButton, index) => {
+          const leftPx = closeButton.leftPx - (slotButtons.length - index) * stepPx;
+          return (
+            <React.Fragment key={slotButton.type}>
+              <img
+                className={SlotButtonFrame}
+                style={toBoxStyle(leftPx - frameInsetPx, closeButton.topPx - frameInsetPx, frameSizePx)}
+                src={factionData.windowSlotFrameImage}
+              />
+              {renderButton(leftPx, factionData[SlotButtonImageKeys[slotButton.type]], slotButton.onClick)}
+            </React.Fragment>
+          );
+        })}
+        {renderButton(closeButton.leftPx, factionData.windowCloseSlotImage, this.props.onClose)}
+      </div>
+    );
+  }
+
+  private onSlotButtonMouseUp(onClick: (() => void) | undefined): void {
+    clientAPI.playGameSound(SoundEvents.PLAY_UI_GENERIC_CLOSEX);
+    onClick?.();
+  }
+
   private getBoxShadowStyle(): React.CSSProperties {
     const def = AllBorders[this.props.type] as BasicBorderDef;
     const factionData = getFactionData(this.props.uiFactionID);
@@ -733,13 +869,9 @@ class AFactionBorder extends React.Component<Props> {
     if (this.props.resizing) {
       const { onSizeChanged, onSizeFinalized } = this.props.resizing;
 
-      const [widthOcclusion, heightOcclusion] = this.getCornerButtonsOcclusion();
-
       return (
         <ResizingHandles
           style={{ top: `${this.getTopBorderLiftVmin()}vmin` }}
-          cornerButtonWidthVmin={widthOcclusion}
-          cornerButtonHeightVmin={heightOcclusion}
           onSizeChanged={onSizeChanged}
           onSizeFinalized={onSizeFinalized}
         />
@@ -750,49 +882,6 @@ class AFactionBorder extends React.Component<Props> {
   private getTopBorderLiftVmin(): number {
     const def = AllBorders[this.props.type];
     return def.category === BorderCategory.Fancy ? -3 : 0;
-  }
-
-  private getCornerButtonsSizeVmin(): [number, number] {
-    // From `HUD-FactionCornerButton-Root` style.
-    const cornerButtonSizeVmin = this.props.small ? 2.86 : 4;
-    const cornerButtonsWidth = cornerButtonSizeVmin * (this.props.cornerButtons ?? []).length;
-    return [cornerButtonsWidth, (this.props.cornerButtons?.length ?? 0) > 0 ? cornerButtonSizeVmin : 0];
-  }
-
-  private getCornerButtonsOcclusion(): [number, number] {
-    const def = AllBorders[this.props.type];
-    const lift = this.getTopBorderLiftVmin();
-    const [buttonsWidth, buttonsHeight] = this.getCornerButtonsSizeVmin();
-
-    // These values are based on the `HUD-FactionBorder-CornerButtonsContainer` style.
-    let buttonsTop = -1;
-    let buttonsRight = -1;
-    if (this.props.small) {
-      buttonsTop = -0.4;
-      buttonsRight = -0.4;
-
-      if (def.category === BorderCategory.Decorative) {
-        buttonsTop = -0.7;
-        buttonsRight = -0.7;
-      }
-    }
-    if (def.category === BorderCategory.Fancy) {
-      buttonsTop = -4.2;
-      buttonsRight = -1.7;
-
-      if (this.props.uiFactionID === Faction.Arthurian) {
-        buttonsTop = -5.2;
-        buttonsRight = -2.7;
-      }
-    }
-
-    // How much do the corner buttons overlap with the border edges?
-
-    // The "lift" param's purpose is to put the top handle at the top of the (potentially very thick) top border.
-    const buttonsBottom = buttonsTop - lift + buttonsHeight;
-    const buttonsLeft = buttonsRight + buttonsWidth;
-
-    return [buttonsLeft, buttonsBottom];
   }
 }
 
